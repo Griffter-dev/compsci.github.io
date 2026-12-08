@@ -124,7 +124,7 @@ window.addEventListener('hashchange', render);
 /* ---------- Chrome: top bar + mobile tab bar ---------- */
 const NAV = [['/', 'Home', '🏠'], ['/courses', 'Courses', '📚'], ['/assignments', 'Assigned', '📋'], ['/arcade', 'Arcade', '🕹️'], ['/squad', 'Squad', '👥']];
 const NAV_SHORT = { 'AP Exam & FRQs': 'AP Exam', 'Assignments': 'Assigned' };
-const DESK_NAV = [['/courses', 'Courses', '📚'], ['/practice', 'Practice', '🎯'], ['/exam', 'AP Exam & FRQs', '📝'], ['/assignments', 'Assignments', '📋'], ['/arcade', 'Arcade', '🕹️'], ['/squad', 'Squad', '👥'], ['/class-notes', 'Class Notes', '🗒️'], ['/feedback', 'Feedback', '💬']];
+const DESK_NAV = [['/courses', 'Courses', '📚'], ['/practice', 'Practice', '🎯'], ['/exam', 'AP Exam & FRQs', '📝'], ['/assignments', 'Assignments', '📋'], ['/arcade', 'Arcade', '🕹️'], ['/squad', 'Squad', '👥'], ['/class-notes', 'Class Notes', '🗒️'], ['/juicefrq', 'JuiceFrq', '🧃'], ['/feedback', 'Feedback', '💬']];
 function renderChrome() {
   const p = (location.hash.slice(1) || '/').split('?')[0];
   const active = href => href === '/exam' ? (p.startsWith('/exam') || p.startsWith('/frq')) : href === '/' ? p === '/' : p.startsWith(href) || (href === '/courses' && (p.startsWith('/course') || p.startsWith('/learn') || p.startsWith('/ex/') || p.startsWith('/unit-done')));
@@ -168,7 +168,7 @@ function toggleMenu() {
 }
 function footer() {
   return `<footer class="footer"><div class="cols"><div><b class="mono">CompSci-<span style="color:var(--accent)">Study</span></b><br>Made by students, for students. Free forever.</div>
-  <div><a href="#/courses">Courses</a><a href="#/assignments">Assignments</a><a href="#/arcade">Arcade</a><a href="#/squad">Squad</a><a href="#/class-notes">Class Notes</a><a href="#/glossary">Glossary</a><a href="#/feedback">Feedback</a><a href="#/help">Help & FAQ</a><a href="#/settings">Settings</a></div></div></footer>`;
+  <div><a href="#/courses">Courses</a><a href="#/assignments">Assignments</a><a href="#/arcade">Arcade</a><a href="#/squad">Squad</a><a href="#/class-notes">Class Notes</a><a href="#/juicefrq">JuiceFrq</a><a href="#/glossary">Glossary</a><a href="#/feedback">Feedback</a><a href="#/help">Help & FAQ</a><a href="#/settings">Settings</a></div></div></footer>`;
 }
 
 /* ---------- Search (button left of the streak counter, or press / or Ctrl+K) ---------- */
@@ -198,6 +198,7 @@ function buildSearchIndex() {
    ['📋', 'Assignments', 'Your plan and squad assignments', '#/assignments', 'homework due'],
    ['👥', 'Squad', 'Leaderboard, duels, question bank', '#/squad', 'friends leaderboard'],
    ['🗒️', 'Class Notes', 'Notes from class for every course, with questions', '#/class-notes', 'notes class notes cheat sheet print'],
+   ['🧃', 'JuiceFrq', 'FRQ practice with step-by-step walkthroughs and answers', '#/juicefrq', 'frq juicefrq free response practice constructor class'],
    ['📖', 'Glossary', 'Every CS term in plain English', '#/glossary', 'glossary words definitions'],
    ['💬', 'Feedback', 'Send a suggestion or report a problem', '#/feedback', 'feedback suggestion bug'],
    ['🎨', 'Settings', 'Themes, colors, fonts, sound', '#/settings', 'theme customize settings'],

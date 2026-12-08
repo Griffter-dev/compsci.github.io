@@ -29,6 +29,7 @@ function parseQuestions(lines, type, unitId) {
     if (q.table && !q.choices.length && /^\|.*\|$/.test(line)) { if (!/^\|[\s:|-]+\|$/.test(line)) q.table.push(line.slice(1, -1).split('|').map(c => c.trim())); continue; }
     if ((m = line.match(/^- \[( |x)\] (.*)$/))) { if (m[1] === 'x') q.a = q.choices.length; q.choices.push(m[2]); continue; }
     if ((m = line.match(/^WHY:\s*(.*)$/))) { q.why = m[1]; continue; }
+    if ((m = line.match(/^SEC:\s*(\d+)/))) { q.sec = +m[1]; continue; }
     if ((m = line.match(/^LINE:\s*(.*)$/))) { q.lines = m[1].split(',').map(s => parseInt(s.trim(), 10)); continue; }
     if ((m = line.match(/^FIX:\s*(.*)$/))) { q.fix = m[1]; continue; }
     if (line.trim() && !q.code && !q.choices.length && !q.why && !q.sheet) q.q += ' ' + line.trim();
@@ -187,6 +188,9 @@ if (fs.existsSync(CN_DIR)) for (const f of fs.readdirSync(CN_DIR).filter(f => f.
   const md = body.trim();
   CLASS_NOTES.push({ id, unit, date, title, html: marked.parse(prepMd(md)), text: md.replace(/<[^>]+>/g, ' ').replace(/[`*#>|_-]/g, ' ').replace(/\s+/g, ' '), questions });
 }
+// A class day can also be a ready-made .json note (same shape as the objects above).
+if (fs.existsSync(CN_DIR)) for (const f of fs.readdirSync(CN_DIR).filter(f => f.endsWith('.json')).sort()) CLASS_NOTES.push(JSON.parse(fs.readFileSync(path.join(CN_DIR, f), 'utf8')));
+CLASS_NOTES.sort((a, b) => a.id < b.id ? -1 : 1);
 console.log('class notes', CLASS_NOTES.length, CLASS_NOTES.map(n => n.id + ':' + n.questions.length + 'q').join(' '));
 
 
@@ -210,9 +214,9 @@ if (process.env.DUMP_EX) fs.writeFileSync(process.env.DUMP_EX, JSON.stringify(co
 if (errors.length) { console.error('CONTENT ERRORS:\n' + errors.join('\n')); process.exit(1); }
 
 const read = f => fs.readFileSync(path.join(ROOT, 'src', f), 'utf8');
-const jsOrder = ['luau-engine.js', 'core.js', 'ui.js', 'glossary.js', 'runner.js', 'engine.js', 'views-learn.js', 'views-study.js', 'views-assign.js', 'views-exam.js', 'views-feedback.js', 'views-notes.js', 'views-arcade.js', 'squad.js', 'account.js', 'views-squad.js', 'views-admin.js', 'views-me.js', 'main.js'];
+const jsOrder = ['luau-engine.js', 'core.js', 'ui.js', 'glossary.js', 'runner.js', 'engine.js', 'views-learn.js', 'views-study.js', 'views-assign.js', 'views-exam.js', 'views-juicefrq.js', 'views-feedback.js', 'views-notes.js', 'views-arcade.js', 'squad.js', 'account.js', 'views-squad.js', 'views-admin.js', 'views-me.js', 'main.js'];
 const js = jsOrder.map(f => `// ---- ${f} ----\n` + read(f)).join('\n');
-const contentJs = 'window.COURSES = ' + JSON.stringify(courses).replace(/<\/(script)/gi, '<\\/$1') + ';\nwindow.CLASS_NOTES = ' + JSON.stringify(CLASS_NOTES).replace(/<\/(script)/gi, '<\\/$1') + ';\nwindow.GLOSSARY = ' + JSON.stringify(GLOSSARY) + ';\nwindow.FRQS = ' + JSON.stringify(FRQS).replace(/<\/(script)/gi, '<\\/$1') + ';';
+const contentJs = 'window.COURSES = ' + JSON.stringify(courses).replace(/<\/(script)/gi, '<\\/$1') + ';\nwindow.CLASS_NOTES = ' + JSON.stringify(CLASS_NOTES).replace(/<\/(script)/gi, '<\\/$1') + ';\nwindow.GLOSSARY = ' + JSON.stringify(GLOSSARY) + ';\nwindow.FRQS = ' + JSON.stringify(FRQS).replace(/<\/(script)/gi, '<\\/$1') + ';\nwindow.JUICE_FRQS = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'juicefrq.json'), 'utf8'))).replace(/<\/(script)/gi, '<\\/$1') + ';';
 console.log('glossary terms', GLOSSARY.length, '· frqs', FRQS.length, FRQS.map(f => f.id + ':' + f.parts.reduce((n, p) => n + p.points, 0)).join(' '));
 let html = read('index.html')
   .replace('/*__CSS__*/', () => read('styles.css') + '\n' + read('luau.css'))

@@ -1,0 +1,701 @@
+[
+ {
+  "id": "jf-airline-ticket",
+  "num": 3,
+  "title": "Airline Ticket System",
+  "topic": "Class Creation",
+  "mins": 15,
+  "points": 10,
+  "skills": [
+   "Constructors",
+   "Constructor overloading",
+   "Constructor chaining with this(...)",
+   "Input validation"
+  ],
+  "prompt": "<p>Complete the code to build a <code>Ticket</code> class for an airline reservation system. The class needs to handle different booking scenarios using <b>constructor overloading</b>.</p>\n<p>Implement three overloaded constructors:</p>\n<ol>\n<li><b>Full constructor:</b> accepts <code>tNum</code>, <code>pName</code>, <code>sClass</code> and <code>pPrice</code>. Validate that <code>pPrice</code> is not negative (if it is, set <code>price</code> to <code>0.0</code>), and that <code>sClass</code> is not <code>null</code> or empty (if it is, set <code>seatClass</code> to <code>\"Standard\"</code>).</li>\n<li><b>Two-parameter constructor:</b> accepts <code>tNum</code> and <code>pName</code>. Use constructor chaining to call the full constructor with <code>\"Economy\"</code> and <code>199.99</code>.</li>\n<li><b>Three-parameter constructor:</b> accepts <code>tNum</code>, <code>pName</code> and <code>pPrice</code>. Use constructor chaining to call the full constructor with <code>\"Economy\"</code> for <code>sClass</code>.</li>\n</ol>",
+  "starter": "public class Main {\n    public static void main(String[] args) {\n        Ticket ticket1 = new Ticket(\"AA001\", \"Sarah Chen\", \"Business\", 899.50);\n        ticket1.displayInfo();\n        Ticket ticket2 = new Ticket(\"AA002\", \"Mike Torres\");\n        ticket2.displayInfo();\n        Ticket ticket3 = new Ticket(\"AA003\", \"Emma Davis\", 299.00);\n        ticket3.displayInfo();\n        Ticket ticket4 = new Ticket(\"AA004\", \"John Smith\", \"\", -50.0);\n        ticket4.displayInfo();\n    }\n}\nclass Ticket {\n    private String ticketNumber;\n    private String passengerName;\n    private String seatClass;\n    private double price;\n    // TODO: Full constructor with validation\n    // Parameters: String tNum, String pName, String sClass, double pPrice\n    // TODO: Constructor with tNum and pName - use this() to chain\n    // TODO: Constructor with tNum, pName, and pPrice - use this() to chain\n    public void displayInfo() {\n        System.out.println(\"Ticket: \" + ticketNumber + \" | Passenger: \" + passengerName +\n            \" | Class: \" + seatClass + \" | Price: $\" + price);\n    }\n}",
+  "output": "Ticket: AA001 | Passenger: Sarah Chen | Class: Business | Price: $899.5\nTicket: AA002 | Passenger: Mike Torres | Class: Economy | Price: $199.99\nTicket: AA003 | Passenger: Emma Davis | Class: Economy | Price: $299.0\nTicket: AA004 | Passenger: John Smith | Class: Standard | Price: $0.0",
+  "steps": [
+   {
+    "t": "Read the starter code before writing anything",
+    "h": "<p>Start by figuring out what's already done and what's missing.</p><ul>\n<li><b>Instance variables:</b> <code>ticketNumber</code>, <code>passengerName</code>, <code>seatClass</code> and <code>price</code>. They're <code>private</code>, so only code inside <code>Ticket</code> can set them, and the constructors are where that happens.</li>\n<li><b>displayInfo()</b> is finished. It just prints the four instance variables, so if your constructors set them correctly, the output will be right.</li>\n<li><b>main</b> creates tickets with <b>4 arguments</b> (ticket1 and ticket4), <b>2 arguments</b> (ticket2) and <b>3 arguments</b> (ticket3). Java needs a constructor that matches each of those, which is why you write three.</li></ul>\n<p>Your code goes under the three <code>// TODO</code> comments. Don't change anything else.</p>"
+   },
+   {
+    "t": "Write the full constructor's header",
+    "h": "<p>Under <code>// Parameters: String tNum, ...</code>, write the header using exactly the parameter list in the comment:</p>\n<pre><code class=\"language-java\">public Ticket(String tNum, String pName, String sClass, double pPrice) {\n}</code></pre><p>Three rules for every constructor header:</p><ol><li>It's <code>public</code>, so <code>main</code> (in another class) can call it.</li><li>Its name is <b>exactly</b> the class name, <code>Ticket</code>, with a capital T.</li><li>It has <b>no return type</b>, not even <code>void</code>. If you write <code>public void Ticket(...)</code>, Java treats it as an ordinary method and the constructor never runs.</li></ol>"
+   },
+   {
+    "t": "Copy the values that don't need checking",
+    "h": "<p>Inside the braces, store the ticket number and passenger name. These two have no rules, so assign them directly:</p>\n<pre><code class=\"language-java\">ticketNumber = tNum;\npassengerName = pName;</code></pre><p>The <b>instance variable</b> always goes on the <b>left</b> of <code>=</code>, and the parameter (the value coming in) on the right. Don't write <code>String ticketNumber = tNum;</code>. Putting a type in front creates a brand-new local variable that disappears when the constructor ends, and the real instance variable stays <code>null</code>.</p>"
+   },
+   {
+    "t": "Validate the seat class",
+    "h": "<p>The rule: if <code>sClass</code> is <code>null</code> <b>or</b> empty, the seat class becomes <code>\"Standard\"</code>. Otherwise keep what was passed in.</p>\n<pre><code class=\"language-java\">if (sClass == null || sClass.length() == 0) {\n    seatClass = \"Standard\";\n} else {\n    seatClass = sClass;\n}</code></pre><p><b>Why the order matters:</b> <code>||</code> stops as soon as one side is true (this is called <i>short-circuiting</i>). If <code>sClass</code> is <code>null</code>, the left side is true, so Java never runs <code>sClass.length()</code>. If you flipped the two checks, Java would call <code>.length()</code> on <code>null</code> first and crash with a <code>NullPointerException</code>.</p>\n<p>Use <code>.length() == 0</code> to test for an empty String, as the problem says. <code>sClass == \"\"</code> compares memory locations, not text, so it isn't reliable.</p>"
+   },
+   {
+    "t": "Validate the price",
+    "h": "<p>The rule: a negative price becomes <code>0.0</code>. Anything else is kept.</p>\n<pre><code class=\"language-java\">if (pPrice < 0) {\n    price = 0.0;\n} else {\n    price = pPrice;\n}</code></pre><p>Use <code>&lt; 0</code>, not <code>&lt;= 0</code>. A price of exactly 0 isn't negative, so it should be kept as is. That finishes the full constructor. Close it with <code>}</code>.</p>"
+   },
+   {
+    "t": "Write the two-parameter constructor using this(...)",
+    "h": "<p>Under the second TODO, write a constructor that only takes the ticket number and name:</p>\n<pre><code class=\"language-java\">public Ticket(String tNum, String pName) {\n    this(tNum, pName, \"Economy\", 199.99);\n}</code></pre><p><code>this(...)</code> means <b>\"run another constructor in this same class.\"</b> Java looks at the arguments (String, String, String, double) and picks the full constructor, because it's the one whose parameters match. The two missing values are filled in with the defaults the problem gives: <code>\"Economy\"</code> and <code>199.99</code>.</p>\n<p>This is called <b>constructor chaining</b>. You write the validation once, in the full constructor, and the other constructors reuse it. One rule: <code>this(...)</code> has to be the <b>very first line</b> of the constructor.</p>"
+   },
+   {
+    "t": "Write the three-parameter constructor",
+    "h": "<p>Under the last TODO, do the same thing, but this time the price comes from the parameter and only the seat class is a default:</p>\n<pre><code class=\"language-java\">public Ticket(String tNum, String pName, double pPrice) {\n    this(tNum, pName, \"Economy\", pPrice);\n}</code></pre><p>Because this chains to the full constructor, the price check still runs. If someone passed <code>-20.0</code> here, it would still become <code>0.0</code>.</p>\n<p>Java can tell this constructor apart from the full one because the <b>parameter lists are different</b> (3 parameters vs. 4). Having several constructors with different parameter lists is called <b>overloading</b>.</p>"
+   },
+   {
+    "t": "Trace main to check every line of output",
+    "h": "<p>Go through <code>main</code> one ticket at a time and predict the output:</p><ul>\n<li><b>ticket1</b> <code>(\"AA001\", \"Sarah Chen\", \"Business\", 899.50)</code>: 4 arguments, so the full constructor. Both values are valid, giving Business and $899.5.</li>\n<li><b>ticket2</b> <code>(\"AA002\", \"Mike Torres\")</code>: 2 arguments, which chains with Economy and 199.99.</li>\n<li><b>ticket3</b> <code>(\"AA003\", \"Emma Davis\", 299.00)</code>: 3 arguments, which chains with Economy and keeps 299.0.</li>\n<li><b>ticket4</b> <code>(\"AA004\", \"John Smith\", \"\", -50.0)</code>: the full constructor. <code>\"\"</code> has length 0, so Standard. <code>-50.0</code> is negative, so $0.0.</li></ul>\n<p>Java prints a <code>double</code> without trailing zeros, which is why the output shows <code>$899.5</code> instead of <code>$899.50</code>. If all four lines match the expected output, you're done.</p>"
+   }
+  ],
+  "solution": "public class Main {\n    public static void main(String[] args) {\n        Ticket ticket1 = new Ticket(\"AA001\", \"Sarah Chen\", \"Business\", 899.50);\n        ticket1.displayInfo();\n        Ticket ticket2 = new Ticket(\"AA002\", \"Mike Torres\");\n        ticket2.displayInfo();\n        Ticket ticket3 = new Ticket(\"AA003\", \"Emma Davis\", 299.00);\n        ticket3.displayInfo();\n        Ticket ticket4 = new Ticket(\"AA004\", \"John Smith\", \"\", -50.0);\n        ticket4.displayInfo();\n    }\n}\nclass Ticket {\n    private String ticketNumber;\n    private String passengerName;\n    private String seatClass;\n    private double price;\n    // TODO: Full constructor with validation\n    // Parameters: String tNum, String pName, String sClass, double pPrice\n    public Ticket(String tNum, String pName, String sClass, double pPrice) {\n        ticketNumber = tNum;\n        passengerName = pName;\n        if (sClass == null || sClass.length() == 0) {\n            seatClass = \"Standard\";\n        } else {\n            seatClass = sClass;\n        }\n        if (pPrice < 0) {\n            price = 0.0;\n        } else {\n            price = pPrice;\n        }\n    }\n    // TODO: Constructor with tNum and pName - use this() to chain\n    public Ticket(String tNum, String pName) {\n        this(tNum, pName, \"Economy\", 199.99);\n    }\n    // TODO: Constructor with tNum, pName, and pPrice - use this() to chain\n    public Ticket(String tNum, String pName, double pPrice) {\n        this(tNum, pName, \"Economy\", pPrice);\n    }\n    public void displayInfo() {\n        System.out.println(\"Ticket: \" + ticketNumber + \" | Passenger: \" + passengerName +\n            \" | Class: \" + seatClass + \" | Price: $\" + price);\n    }\n}",
+  "rubric": [
+   [
+    "Full constructor header is correct: <code>public Ticket(String tNum, String pName, String sClass, double pPrice)</code>, no return type",
+    1
+   ],
+   [
+    "Assigns <code>ticketNumber</code> and <code>passengerName</code> from the parameters",
+    1
+   ],
+   [
+    "Sets <code>seatClass</code> to <code>\"Standard\"</code> when <code>sClass</code> is null or empty",
+    1
+   ],
+   [
+    "Checks for <code>null</code> before calling <code>sClass.length()</code>",
+    1
+   ],
+   [
+    "Otherwise sets <code>seatClass</code> to <code>sClass</code>",
+    1
+   ],
+   [
+    "Sets <code>price</code> to 0.0 when <code>pPrice</code> is negative, otherwise to <code>pPrice</code>",
+    1
+   ],
+   [
+    "Two-parameter constructor header is correct",
+    1
+   ],
+   [
+    "Two-parameter constructor chains with <code>this(tNum, pName, \"Economy\", 199.99);</code>",
+    1
+   ],
+   [
+    "Three-parameter constructor header is correct",
+    1
+   ],
+   [
+    "Three-parameter constructor chains with <code>this(tNum, pName, \"Economy\", pPrice);</code>",
+    1
+   ]
+  ],
+  "mistakes": [
+   "Giving a constructor a return type, like <code>public void Ticket(...)</code>. That makes it a method, so the constructor never runs.",
+   "Checking <code>sClass.length() == 0 || sClass == null</code>. If <code>sClass</code> is null, <code>.length()</code> runs first and crashes.",
+   "Comparing Strings with <code>sClass == \"\"</code>. Use <code>.length() == 0</code> (or <code>.equals(\"\")</code>).",
+   "Re-declaring the variables inside the constructor, like <code>String seatClass = sClass;</code>. That creates a local variable and leaves the instance variable null.",
+   "Putting code before <code>this(...)</code>. A <code>this(...)</code> call must be the <b>first</b> statement in the constructor.",
+   "Copying all the validation into every constructor instead of chaining. It works, but it's not what the question asks for."
+  ]
+ },
+ {
+  "id": "jf-fitness-watch",
+  "num": 3,
+  "title": "Fitness Tracker Watch",
+  "topic": "Class Creation",
+  "mins": 15,
+  "points": 10,
+  "skills": [
+   "Writing methods",
+   "Return values",
+   "if / else if chains",
+   "Mutators with validation"
+  ],
+  "prompt": "<p>Complete the code to implement a <code>FitnessWatch</code> class that tracks daily steps and activity levels.</p><p>Write complete method implementations for:</p><ol>\n<li><code>addSteps(int additionalSteps)</code>: increases the step count by the given amount <b>only if</b> <code>additionalSteps</code> is positive, and updates calories burned (add <code>0.04</code> calories per step).</li>\n<li><code>calculateDistance()</code>: returns distance in miles using <code>steps / 2000.0</code>.</li>\n<li><code>hasReachedGoal(int goalSteps)</code>: returns <code>true</code> if current steps meet or exceed the goal, <code>false</code> otherwise.</li>\n<li><code>getActivityLevel()</code>: returns <code>\"Sedentary\"</code> (&lt; 5000), <code>\"Lightly Active\"</code> (5000–7499), <code>\"Moderately Active\"</code> (7500–9999) or <code>\"Very Active\"</code> (&gt;= 10000).</li></ol>",
+  "starter": "public class Main {\n    public static void main(String[] args) {\n        FitnessWatch watch = new FitnessWatch();\n        System.out.println(\"Initial - Steps: \" + watch.getSteps() + \", Activity: \" + watch.getActivityLevel() + \", Distance: \" + watch.calculateDistance() + \" miles, Calories: \" + watch.getCaloriesBurned());\n        watch.addSteps(8500);\n        System.out.println(\"After 8500 steps - Steps: \" + watch.getSteps() + \", Distance: \" + watch.calculateDistance() + \" miles, Calories: \" + watch.getCaloriesBurned() + \", Goal reached? \" + watch.hasReachedGoal(8000) + \", Activity: \" + watch.getActivityLevel());\n        watch.addSteps(2000);\n        System.out.println(\"After 2000 more - Steps: \" + watch.getSteps() + \", Distance: \" + watch.calculateDistance() + \" miles, Activity: \" + watch.getActivityLevel());\n    }\n}\nclass FitnessWatch {\n    private int steps;\n    private double caloriesBurned;\n    public FitnessWatch() {\n        steps = 0;\n        caloriesBurned = 0.0;\n    }\n    public int getSteps() {\n        return steps;\n    }\n    public double getCaloriesBurned() {\n        return caloriesBurned;\n    }\n    // Write your addSteps(int additionalSteps) method here\n    // Write your calculateDistance() method here\n    // Write your hasReachedGoal(int goalSteps) method here\n    // Write your getActivityLevel() method here\n}",
+  "output": "Initial - Steps: 0, Activity: Sedentary, Distance: 0.0 miles, Calories: 0.0\nAfter 8500 steps - Steps: 8500, Distance: 4.25 miles, Calories: 340.0, Goal reached? true, Activity: Moderately Active\nAfter 2000 more - Steps: 10500, Distance: 5.25 miles, Activity: Very Active",
+  "steps": [
+   {
+    "t": "Figure out what each method should look like",
+    "h": "<p>Before writing code, decide each method's <b>header</b>. Look at how <code>main</code> uses it:</p><ul>\n<li><code>watch.addSteps(8500);</code> sits on its own line and nothing is done with a result, so it returns nothing: <code>public void addSteps(int additionalSteps)</code>.</li>\n<li><code>calculateDistance()</code> prints <code>4.25</code>, a decimal: <code>public double calculateDistance()</code>.</li>\n<li><code>hasReachedGoal(8000)</code> prints <code>true</code>: <code>public boolean hasReachedGoal(int goalSteps)</code>.</li>\n<li><code>getActivityLevel()</code> prints words: <code>public String getActivityLevel()</code>.</li></ul>\n<p>They're all <code>public</code> because <code>Main</code> calls them from outside the class. Write each one under its matching <code>// Write your ... method here</code> comment.</p>"
+   },
+   {
+    "t": "Write addSteps: only add positive steps",
+    "h": "<pre><code class=\"language-java\">public void addSteps(int additionalSteps) {\n    if (additionalSteps > 0) {\n        steps += additionalSteps;\n        caloriesBurned += additionalSteps * 0.04;\n    }\n}</code></pre><p><b>What each part does:</b></p><ul>\n<li>The <code>if</code> enforces \"only if <code>additionalSteps</code> is positive.\" Positive means greater than 0, so 0 and negatives are ignored.</li>\n<li><code>steps += additionalSteps;</code> adds to the running total. It's short for <code>steps = steps + additionalSteps;</code>.</li>\n<li>Calories are 0.04 per step, so multiply the steps being <b>added right now</b> by 0.04. Don't use <code>steps * 0.04</code>: on the second call that would count the first 8500 steps again.</li></ul>\n<p>Both updates go <b>inside</b> the <code>if</code>, so an invalid amount changes nothing at all.</p>"
+   },
+   {
+    "t": "Write calculateDistance: watch out for int division",
+    "h": "<pre><code class=\"language-java\">public double calculateDistance() {\n    return steps / 2000.0;\n}</code></pre><p><code>steps</code> is an <code>int</code>. If you divide an int by another int (<code>steps / 2000</code>), Java does <b>integer division</b> and throws away the decimal: 8500 / 2000 gives <code>4</code>, not <code>4.25</code>.</p>\n<p>Writing <code>2000.0</code> makes one side a <code>double</code>, so Java does decimal division: 8500 / 2000.0 = <code>4.25</code>. That's why the problem gives the formula with <code>.0</code>.</p>"
+   },
+   {
+    "t": "Write hasReachedGoal: return the comparison",
+    "h": "<pre><code class=\"language-java\">public boolean hasReachedGoal(int goalSteps) {\n    return steps >= goalSteps;\n}</code></pre><p>\"Meet or exceed\" means equal to <b>or</b> more than, so use <code>&gt;=</code>.</p>\n<p>A comparison like <code>steps &gt;= goalSteps</code> already <i>is</i> <code>true</code> or <code>false</code>, so you can return it directly. This longer version works too, but it's more code for the same result:</p>\n<pre><code class=\"language-java\">if (steps >= goalSteps) {\n    return true;\n} else {\n    return false;\n}</code></pre>"
+   },
+   {
+    "t": "Write getActivityLevel with an if / else if chain",
+    "h": "<pre><code class=\"language-java\">public String getActivityLevel() {\n    if (steps < 5000) {\n        return \"Sedentary\";\n    } else if (steps < 7500) {\n        return \"Lightly Active\";\n    } else if (steps < 10000) {\n        return \"Moderately Active\";\n    } else {\n        return \"Very Active\";\n    }\n}</code></pre><p><b>How the chain works:</b> Java checks the conditions from top to bottom and runs only the <b>first</b> one that's true.</p><ul>\n<li>If the code reaches <code>steps &lt; 7500</code>, the first check already failed, so steps must be <b>at least 5000</b>. That's why you don't need <code>steps &gt;= 5000 &amp;&amp; steps &lt; 7500</code>.</li>\n<li>The ranges in the problem are 5000–7499 and 7500–9999, so the cutoffs are <code>&lt; 7500</code> and <code>&lt; 10000</code>.</li>\n<li>The final <code>else</code> catches everything 10000 and up. It also guarantees every path returns a String. Without it, Java says the method is <i>missing a return statement</i>.</li></ul>\n<p>Copy the strings exactly, including capitals and spaces: <code>\"Lightly Active\"</code>, not <code>\"Lightly active\"</code>.</p>"
+   },
+   {
+    "t": "Trace main to check the output",
+    "h": "<ul>\n<li><b>Start:</b> steps = 0. 0 &lt; 5000 gives Sedentary. Distance 0 / 2000.0 = 0.0 and calories 0.0.</li>\n<li><b>addSteps(8500):</b> 8500 is positive, so steps = 8500 and calories = 8500 × 0.04 = 340.0. Distance 8500 / 2000.0 = 4.25. Goal check 8500 &gt;= 8000 is true. 8500 is between 7500 and 9999, giving Moderately Active.</li>\n<li><b>addSteps(2000):</b> steps = 10500, so distance = 5.25 and the level is Very Active.</li></ul>\n<p>If your three lines match the expected output, everything works.</p>"
+   }
+  ],
+  "solution": "public class Main {\n    public static void main(String[] args) {\n        FitnessWatch watch = new FitnessWatch();\n        System.out.println(\"Initial - Steps: \" + watch.getSteps() + \", Activity: \" + watch.getActivityLevel() + \", Distance: \" + watch.calculateDistance() + \" miles, Calories: \" + watch.getCaloriesBurned());\n        watch.addSteps(8500);\n        System.out.println(\"After 8500 steps - Steps: \" + watch.getSteps() + \", Distance: \" + watch.calculateDistance() + \" miles, Calories: \" + watch.getCaloriesBurned() + \", Goal reached? \" + watch.hasReachedGoal(8000) + \", Activity: \" + watch.getActivityLevel());\n        watch.addSteps(2000);\n        System.out.println(\"After 2000 more - Steps: \" + watch.getSteps() + \", Distance: \" + watch.calculateDistance() + \" miles, Activity: \" + watch.getActivityLevel());\n    }\n}\nclass FitnessWatch {\n    private int steps;\n    private double caloriesBurned;\n    public FitnessWatch() {\n        steps = 0;\n        caloriesBurned = 0.0;\n    }\n    public int getSteps() {\n        return steps;\n    }\n    public double getCaloriesBurned() {\n        return caloriesBurned;\n    }\n    // Write your addSteps(int additionalSteps) method here\n    public void addSteps(int additionalSteps) {\n        if (additionalSteps > 0) {\n            steps += additionalSteps;\n            caloriesBurned += additionalSteps * 0.04;\n        }\n    }\n    // Write your calculateDistance() method here\n    public double calculateDistance() {\n        return steps / 2000.0;\n    }\n    // Write your hasReachedGoal(int goalSteps) method here\n    public boolean hasReachedGoal(int goalSteps) {\n        return steps >= goalSteps;\n    }\n    // Write your getActivityLevel() method here\n    public String getActivityLevel() {\n        if (steps < 5000) {\n            return \"Sedentary\";\n        } else if (steps < 7500) {\n            return \"Lightly Active\";\n        } else if (steps < 10000) {\n            return \"Moderately Active\";\n        } else {\n            return \"Very Active\";\n        }\n    }\n}",
+  "rubric": [
+   [
+    "<code>addSteps</code> header is <code>public void addSteps(int additionalSteps)</code>",
+    1
+   ],
+   [
+    "<code>addSteps</code> only changes anything when <code>additionalSteps &gt; 0</code>",
+    1
+   ],
+   [
+    "Adds <code>additionalSteps</code> to <code>steps</code>",
+    1
+   ],
+   [
+    "Adds <code>additionalSteps * 0.04</code> to <code>caloriesBurned</code>",
+    1
+   ],
+   [
+    "<code>calculateDistance</code> returns a <code>double</code> using <code>steps / 2000.0</code>",
+    1
+   ],
+   [
+    "<code>hasReachedGoal</code> returns a <code>boolean</code>",
+    1
+   ],
+   [
+    "<code>hasReachedGoal</code> uses <code>&gt;=</code>",
+    1
+   ],
+   [
+    "<code>getActivityLevel</code> returns a <code>String</code> and returns on every path",
+    1
+   ],
+   [
+    "Correct boundaries: 5000, 7500 and 10000",
+    1
+   ],
+   [
+    "Exact spelling and capitals of all four level names",
+    1
+   ]
+  ],
+  "mistakes": [
+   "Dividing by <code>2000</code> instead of <code>2000.0</code>, which gives int division (4 instead of 4.25).",
+   "Putting the calories update outside the <code>if</code>, so negative steps still change calories.",
+   "Using <code>steps * 0.04</code> for calories, which recounts steps that were already added.",
+   "Using <code>&gt;</code> instead of <code>&gt;=</code> in <code>hasReachedGoal</code>.",
+   "Writing separate <code>if</code>s without <code>else</code>, then forgetting a final return, which is a compile error.",
+   "Typos in the strings, like <code>\"Very active\"</code>. The output must match exactly."
+  ]
+ },
+ {
+  "id": "jf-team-merger",
+  "num": 3,
+  "title": "Team Merger System",
+  "topic": "Class Creation",
+  "mins": 15,
+  "points": 10,
+  "skills": [
+   "Objects as parameters",
+   "Accessors and mutators",
+   "null checks",
+   "String concatenation"
+  ],
+  "prompt": "<p>Complete the code to implement a team management system where sports teams can merge together, combining their players and statistics.</p><p>Complete the <code>mergeWith</code> method so that it:</p><ul>\n<li>First checks if the <code>otherTeam</code> parameter is <code>null</code>. If so, the method does nothing and returns.</li>\n<li>Adds the other team's number of players to the current team's player count.</li>\n<li>Calculates the combined win total by adding both teams' wins.</li>\n<li>Calculates the combined loss total by adding both teams' losses.</li>\n<li>Updates the current team's name by joining the names with <code>\" &amp; \"</code> between them (e.g. <code>\"Eagles &amp; Hawks\"</code>).</li></ul>\n<p>Use the getter methods to access the other team's data, and the setter methods to update the current team.</p>\n<p><small class=\"muted\">Your teacher's starter code was cut off in what I received. The parts after <code>setTeamName</code> (the other setters, <code>mergeWith</code>'s header and <code>main</code>) are filled in to match the problem.</small></p>",
+  "starter": "public class Main {\n    public static void main(String[] args) {\n        Team eagles = new Team(\"Eagles\", 15, 8, 3);\n        Team hawks = new Team(\"Hawks\", 12, 6, 5);\n        System.out.println(\"Before merge:\");\n        System.out.println(eagles.getTeamName() + \": \" + eagles.getNumPlayers() + \" players, Record: \" + eagles.getWins() + \"-\" + eagles.getLosses());\n        System.out.println(hawks.getTeamName() + \": \" + hawks.getNumPlayers() + \" players, Record: \" + hawks.getWins() + \"-\" + hawks.getLosses());\n        eagles.mergeWith(hawks);\n        System.out.println();\n        System.out.println(\"After eagles.mergeWith(hawks):\");\n        System.out.println(eagles.getTeamName() + \": \" + eagles.getNumPlayers() + \" players, Record: \" + eagles.getWins() + \"-\" + eagles.getLosses());\n    }\n}\n\nclass Team {\n    private String teamName;\n    private int numPlayers;\n    private int wins;\n    private int losses;\n\n    public Team(String name, int players, int w, int l) {\n        teamName = name;\n        numPlayers = players;\n        wins = w;\n        losses = l;\n    }\n\n    public String getTeamName() { return teamName; }\n    public int getNumPlayers() { return numPlayers; }\n    public int getWins() { return wins; }\n    public int getLosses() { return losses; }\n\n    public void setTeamName(String name) { teamName = name; }\n    public void setNumPlayers(int players) { numPlayers = players; }\n    public void setWins(int w) { wins = w; }\n    public void setLosses(int l) { losses = l; }\n\n    public void mergeWith(Team otherTeam) {\n        // Complete your code here\n    }\n}",
+  "output": "Before merge:\nEagles: 15 players, Record: 8-3\nHawks: 12 players, Record: 6-5\n\nAfter eagles.mergeWith(hawks):\nEagles & Hawks: 27 players, Record: 14-8",
+  "steps": [
+   {
+    "t": "Understand the current team and the other team",
+    "h": "<p>In <code>eagles.mergeWith(hawks)</code>, the <b>current team</b> is <code>eagles</code>, the object before the dot, and <code>otherTeam</code> is <code>hawks</code>. Only the current team should change. Hawks stays exactly as it was.</p>\n<p>The problem says to use the <b>getters</b> to read data and the <b>setters</b> to change it. A getter with nothing in front, like <code>getWins()</code>, reads the current team. <code>otherTeam.getWins()</code> reads the other team.</p>"
+   },
+   {
+    "t": "Check for null first",
+    "h": "<pre><code class=\"language-java\">if (otherTeam == null) {\n    return;\n}</code></pre><p>In a <code>void</code> method, <code>return;</code> with no value just ends the method early. This has to come <b>before</b> any <code>otherTeam.getX()</code> call. Calling a method on <code>null</code> crashes the program with a <code>NullPointerException</code>.</p>"
+   },
+   {
+    "t": "Add the players together",
+    "h": "<pre><code class=\"language-java\">setNumPlayers(getNumPlayers() + otherTeam.getNumPlayers());</code></pre><p>Read it from the inside out: get the current team's players (15), add the other team's players (12), then pass the total (27) to the setter to store it.</p>"
+   },
+   {
+    "t": "Add the wins and the losses",
+    "h": "<pre><code class=\"language-java\">setWins(getWins() + otherTeam.getWins());\nsetLosses(getLosses() + otherTeam.getLosses());</code></pre><p>Same pattern as the players: 8 + 6 = 14 wins and 3 + 5 = 8 losses. Make sure you <b>add</b>. Writing <code>setWins(otherTeam.getWins())</code> would replace the current team's wins instead of combining them.</p>"
+   },
+   {
+    "t": "Join the team names",
+    "h": "<pre><code class=\"language-java\">setTeamName(getTeamName() + \" & \" + otherTeam.getTeamName());</code></pre><p>The current team's name comes first, then <code>\" &amp; \"</code> (with a space on each side), then the other name: \"Eagles &amp; Hawks\". Without the spaces you'd get \"Eagles&amp;Hawks\".</p>"
+   }
+  ],
+  "solution": "class Team {\n    private String teamName;\n    private int numPlayers;\n    private int wins;\n    private int losses;\n\n    public Team(String name, int players, int w, int l) {\n        teamName = name;\n        numPlayers = players;\n        wins = w;\n        losses = l;\n    }\n\n    public String getTeamName() { return teamName; }\n    public int getNumPlayers() { return numPlayers; }\n    public int getWins() { return wins; }\n    public int getLosses() { return losses; }\n\n    public void setTeamName(String name) { teamName = name; }\n    public void setNumPlayers(int players) { numPlayers = players; }\n    public void setWins(int w) { wins = w; }\n    public void setLosses(int l) { losses = l; }\n\n    public void mergeWith(Team otherTeam) {\n        if (otherTeam == null) {\n            return;\n        }\n        setNumPlayers(getNumPlayers() + otherTeam.getNumPlayers());\n        setWins(getWins() + otherTeam.getWins());\n        setLosses(getLosses() + otherTeam.getLosses());\n        setTeamName(getTeamName() + \" & \" + otherTeam.getTeamName());\n    }\n}",
+  "rubric": [
+   [
+    "Header <code>public void mergeWith(Team otherTeam)</code>",
+    1
+   ],
+   [
+    "Checks <code>otherTeam == null</code>",
+    1
+   ],
+   [
+    "Returns right away when it's null, before using <code>otherTeam</code>",
+    1
+   ],
+   [
+    "Adds the other team's players to this team's players",
+    1
+   ],
+   [
+    "Uses <code>otherTeam.getNumPlayers()</code> (a getter, not the private variable)",
+    1
+   ],
+   [
+    "Combines wins correctly",
+    1
+   ],
+   [
+    "Combines losses correctly",
+    1
+   ],
+   [
+    "Builds the name as current name + <code>\" &amp; \"</code> + other name",
+    1
+   ],
+   [
+    "Uses the setter methods to update this team",
+    1
+   ],
+   [
+    "Doesn't change <code>otherTeam</code>",
+    1
+   ]
+  ],
+  "mistakes": [
+   "Calling <code>otherTeam.getWins()</code> before the null check, which crashes when the team is null.",
+   "Setting the values instead of adding, like <code>setWins(otherTeam.getWins())</code>.",
+   "Forgetting the spaces: <code>\"&amp;\"</code> gives <code>Eagles&amp;Hawks</code>.",
+   "Putting the names in the wrong order (\"Hawks &amp; Eagles\").",
+   "Changing the other team too, for example calling <code>otherTeam.setNumPlayers(...)</code>."
+  ]
+ },
+ {
+  "id": "jf-vehicle-fleet",
+  "num": 3,
+  "title": "Vehicle Fleet Manager",
+  "topic": "Class Creation",
+  "mins": 15,
+  "points": 10,
+  "skills": [
+   "this keyword",
+   "Parameter shadowing",
+   "Returning this",
+   "Method chaining"
+  ],
+  "prompt": "<p>Complete the code for a vehicle fleet management system that tracks company vehicles and their mileage. The <code>Vehicle</code> class needs several methods completed using the <code>this</code> keyword. Pay close attention to parameter shadowing and return values.</p><ul>\n<li><code>resetMileage(int mileage)</code>: sets this vehicle's mileage to the parameter value.</li>\n<li><code>addTrip(int mileage)</code>: adds the parameter <code>mileage</code> to this vehicle's current mileage, then returns this vehicle object (so calls can be chained).</li>\n<li><code>compareFleetId(Vehicle vehicle)</code>: returns <code>true</code> if the parameter vehicle has the same <code>fleetId</code> as this vehicle.</li>\n<li><code>transferData(Vehicle vehicle)</code>: copies the <code>fleetId</code>, <code>model</code> and <code>mileage</code> from the parameter vehicle into this vehicle's instance variables.</li></ul>\n<p><small class=\"muted\">Your teacher's starter code was cut off in what I received. The end of the class (the last two method headers and the getters) is filled in to match the problem.</small></p>",
+  "starter": "public class Main {\n    public static void main(String[] args) {\n        Vehicle v1 = new Vehicle(\"V-101\", \"Tesla Model 3\", 15000);\n        v1.resetMileage(10000);\n        System.out.println(v1.getMileage());\n        v1.addTrip(250).addTrip(150);\n        System.out.println(v1.getMileage());\n        Vehicle v2 = new Vehicle(\"V-101\", \"Ford F-150\", 50000);\n        System.out.println(v1.compareFleetId(v2));\n        Vehicle v3 = new Vehicle(\"V-202\", \"Chevy Silverado\", 30000);\n        System.out.println(v1.compareFleetId(v3));\n        Vehicle v4 = new Vehicle(\"V-999\", \"Honda Civic\", 5000);\n        v1.transferData(v4);\n        System.out.println(v1.getFleetId());\n        System.out.println(v1.getModel());\n        System.out.println(v1.getMileage());\n    }\n}\n\nclass Vehicle {\n    private String fleetId;\n    private String model;\n    private int mileage;\n\n    public Vehicle(String fleetId, String model, int mileage) {\n        this.fleetId = fleetId;\n        this.model = model;\n        this.mileage = mileage;\n    }\n\n    public String getFleetId() { return fleetId; }\n    public String getModel() { return model; }\n    public int getMileage() { return mileage; }\n\n    public void resetMileage(int mileage) {\n    }\n\n    public Vehicle addTrip(int mileage) {\n    }\n\n    public boolean compareFleetId(Vehicle vehicle) {\n    }\n\n    public void transferData(Vehicle vehicle) {\n    }\n}",
+  "output": "10000\n10400\ntrue\nfalse\nV-999\nHonda Civic\n5000",
+  "steps": [
+   {
+    "t": "Spot the shadowing problem",
+    "h": "<p>In <code>resetMileage(int mileage)</code> and <code>addTrip(int mileage)</code>, the parameter has the <b>same name</b> as the instance variable <code>mileage</code>. When two variables share a name, the one with the closest scope wins. Inside these methods, plain <code>mileage</code> means the <b>parameter</b>.</p><p>To reach the instance variable, write <code>this.mileage</code>. <code>this</code> means \"the object this method was called on.\"</p>"
+   },
+   {
+    "t": "Write resetMileage",
+    "h": "<pre><code class=\"language-java\">this.mileage = mileage;</code></pre><p>Left side: the instance variable (<code>this.mileage</code>). Right side: the parameter (<code>mileage</code>). If you wrote <code>mileage = mileage;</code>, you'd only be copying the parameter into itself, and the vehicle's mileage would never change.</p>"
+   },
+   {
+    "t": "Write addTrip and return this",
+    "h": "<pre><code class=\"language-java\">this.mileage += mileage;\nreturn this;</code></pre><ul>\n<li>The first line adds the trip's miles to the vehicle's current miles.</li>\n<li>The return type is <code>Vehicle</code>, so the method must return a Vehicle. <code>this</code> is the current Vehicle object.</li>\n<li>Returning <code>this</code> is what makes <b>method chaining</b> work. In <code>v1.addTrip(250).addTrip(150)</code>, the first call returns <code>v1</code>, so the second <code>.addTrip(150)</code> runs on <code>v1</code> too. 10000 + 250 + 150 = 10400.</li></ul>"
+   },
+   {
+    "t": "Write compareFleetId with .equals",
+    "h": "<pre><code class=\"language-java\">return this.fleetId.equals(vehicle.fleetId);</code></pre><ul>\n<li>Fleet ids are Strings, so compare them with <code>.equals</code>. Using <code>==</code> on objects checks whether they're the <i>same object in memory</i>, not whether the text matches.</li>\n<li>You're allowed to write <code>vehicle.fleetId</code> even though it's private, because <code>vehicle</code> is also a <code>Vehicle</code>. Private access works for any object of the same class.</li>\n<li><code>.equals</code> already returns <code>true</code> or <code>false</code>, so return it directly.</li></ul>"
+   },
+   {
+    "t": "Write transferData",
+    "h": "<pre><code class=\"language-java\">this.fleetId = vehicle.fleetId;\nthis.model = vehicle.model;\nthis.mileage = vehicle.mileage;</code></pre><p>Copy each value <b>from</b> the parameter <b>into</b> <code>this</code>. The direction matters: <code>vehicle.model = this.model;</code> would change the other vehicle instead. After <code>v1.transferData(v4)</code>, v1 prints V-999, Honda Civic and 5000.</p>"
+   }
+  ],
+  "solution": "class Vehicle {\n    private String fleetId;\n    private String model;\n    private int mileage;\n\n    public Vehicle(String fleetId, String model, int mileage) {\n        this.fleetId = fleetId;\n        this.model = model;\n        this.mileage = mileage;\n    }\n\n    public String getFleetId() { return fleetId; }\n    public String getModel() { return model; }\n    public int getMileage() { return mileage; }\n\n    public void resetMileage(int mileage) {\n        this.mileage = mileage;\n    }\n\n    public Vehicle addTrip(int mileage) {\n        this.mileage += mileage;\n        return this;\n    }\n\n    public boolean compareFleetId(Vehicle vehicle) {\n        return this.fleetId.equals(vehicle.fleetId);\n    }\n\n    public void transferData(Vehicle vehicle) {\n        this.fleetId = vehicle.fleetId;\n        this.model = vehicle.model;\n        this.mileage = vehicle.mileage;\n    }\n}",
+  "rubric": [
+   [
+    "<code>resetMileage</code> uses <code>this.mileage = mileage;</code>",
+    1
+   ],
+   [
+    "<code>addTrip</code> adds to the instance variable with <code>this.mileage</code>",
+    1
+   ],
+   [
+    "<code>addTrip</code> returns <code>this</code>",
+    1
+   ],
+   [
+    "Chaining works: after two trips, mileage is 10400",
+    1
+   ],
+   [
+    "<code>compareFleetId</code> returns a boolean",
+    1
+   ],
+   [
+    "<code>compareFleetId</code> uses <code>.equals</code>, not <code>==</code>",
+    1
+   ],
+   [
+    "<code>compareFleetId</code> compares this vehicle's id with the parameter's id",
+    1
+   ],
+   [
+    "<code>transferData</code> copies <code>fleetId</code>",
+    1
+   ],
+   [
+    "<code>transferData</code> copies <code>model</code>",
+    1
+   ],
+   [
+    "<code>transferData</code> copies <code>mileage</code> in the right direction (parameter → this)",
+    1
+   ]
+  ],
+  "mistakes": [
+   "Writing <code>mileage = mileage;</code>, which assigns the parameter to itself.",
+   "Forgetting <code>return this;</code> in <code>addTrip</code>, which is a compile error because the return type is <code>Vehicle</code>.",
+   "Returning <code>mileage</code> from <code>addTrip</code>. Chaining needs the object, not a number.",
+   "Comparing ids with <code>==</code>. It checks whether they're the same object, not the same text.",
+   "Copying the wrong way in <code>transferData</code>: <code>vehicle.model = this.model;</code> changes the other vehicle instead."
+  ]
+ },
+ {
+  "id": "jf-product-catalog",
+  "num": 3,
+  "title": "Product Catalog Entry",
+  "topic": "Class Creation",
+  "mins": 15,
+  "points": 10,
+  "skills": [
+   "Constructors",
+   "Assigning instance variables"
+  ],
+  "prompt": "<p>Complete the code to create a <code>Product</code> class with a constructor that initializes product information.</p><p>Write a complete constructor that:</p><ol>\n<li>Has the signature <code>public Product(String productName, double productPrice, int productQuantity)</code>.</li>\n<li>Assigns <code>productName</code> to the <code>name</code> attribute.</li>\n<li>Assigns <code>productPrice</code> to the <code>price</code> attribute.</li>\n<li>Assigns <code>productQuantity</code> to the <code>quantity</code> attribute.</li></ol>\n<p>When the program runs with the inputs <code>Laptop</code>, <code>899.99</code> and <code>15</code>, it prints the expected output.</p>",
+  "starter": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        String productName = scanner.nextLine();\n        double productPrice = scanner.nextDouble();\n        int productQuantity = scanner.nextInt();\n        Product item = new Product(productName, productPrice, productQuantity);\n        item.displayInfo();\n    }\n}\nclass Product {\n    private String name;\n    private double price;\n    private int quantity;\n    // Complete the constructor here\n    public void displayInfo() {\n        System.out.println(name + \" - $\" + price + \" - Stock: \" + quantity);\n    }\n}",
+  "output": "Laptop - $899.99 - Stock: 15",
+  "steps": [
+   {
+    "t": "Find where the constructor goes and why it's needed",
+    "h": "<p><code>main</code> reads three values and calls <code>new Product(productName, productPrice, productQuantity)</code>. Right now the class has no constructor that takes three values, so the code won't compile. Your job is to write that constructor under <code>// Complete the constructor here</code>.</p>"
+   },
+   {
+    "t": "Write the constructor header exactly as given",
+    "h": "<pre><code class=\"language-java\">public Product(String productName, double productPrice, int productQuantity) {\n}</code></pre><ul>\n<li>The name must match the class exactly: <code>Product</code>.</li>\n<li><b>No return type.</b> Not <code>void</code>, not anything.</li>\n<li>The parameter types and order must match how <code>main</code> calls it: a String, then a double, then an int.</li></ul>"
+   },
+   {
+    "t": "Store each parameter in its instance variable",
+    "h": "<p>Inside the braces:</p>\n<pre><code class=\"language-java\">name = productName;\nprice = productPrice;\nquantity = productQuantity;</code></pre><p>The instance variable goes on the <b>left</b>, and the parameter (the incoming value) goes on the right. The parameter names are different from the instance variable names, so you don't need <code>this</code>. <code>this.name = productName;</code> would also work.</p>\n<p>Don't put a type in front, like <code>String name = productName;</code>. That makes a new local variable, and the real <code>name</code> stays <code>null</code>.</p>"
+   },
+   {
+    "t": "Check the output",
+    "h": "<p>With the inputs <code>Laptop</code>, <code>899.99</code> and <code>15</code>, <code>displayInfo()</code> prints <code>Laptop - $899.99 - Stock: 15</code>.</p><p>If you see <code>null - $0.0 - Stock: 0</code> instead, the instance variables were never set. That usually means the constructor has a return type, or the variables were re-declared inside it.</p>"
+   }
+  ],
+  "solution": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        String productName = scanner.nextLine();\n        double productPrice = scanner.nextDouble();\n        int productQuantity = scanner.nextInt();\n        Product item = new Product(productName, productPrice, productQuantity);\n        item.displayInfo();\n    }\n}\nclass Product {\n    private String name;\n    private double price;\n    private int quantity;\n    // Complete the constructor here\n    public Product(String productName, double productPrice, int productQuantity) {\n        name = productName;\n        price = productPrice;\n        quantity = productQuantity;\n    }\n    public void displayInfo() {\n        System.out.println(name + \" - $\" + price + \" - Stock: \" + quantity);\n    }\n}",
+  "rubric": [
+   [
+    "Header starts with <code>public Product(</code>",
+    1
+   ],
+   [
+    "No return type (not <code>void</code>)",
+    1
+   ],
+   [
+    "First parameter is <code>String productName</code>",
+    1
+   ],
+   [
+    "Second parameter is <code>double productPrice</code>",
+    1
+   ],
+   [
+    "Third parameter is <code>int productQuantity</code>",
+    1
+   ],
+   [
+    "Assigns <code>name = productName</code>",
+    1
+   ],
+   [
+    "Assigns <code>price = productPrice</code>",
+    1
+   ],
+   [
+    "Assigns <code>quantity = productQuantity</code>",
+    1
+   ],
+   [
+    "Instance variables are on the left side of each assignment",
+    1
+   ],
+   [
+    "Doesn't re-declare the variables (no <code>String name = ...</code>)",
+    1
+   ]
+  ],
+  "mistakes": [
+   "<code>public void Product(...)</code>: with a return type it's a method, and the object prints <code>null - $0.0 - Stock: 0</code>.",
+   "Reversing the assignment: <code>productName = name;</code>.",
+   "Re-declaring: <code>String name = productName;</code> makes a local variable and leaves the instance variable null.",
+   "Putting the parameters in a different order than the signature."
+  ]
+ },
+ {
+  "id": "jf-movie-rating",
+  "num": 3,
+  "title": "Movie Rating Manager",
+  "topic": "Class Creation",
+  "mins": 15,
+  "points": 10,
+  "skills": [
+   "Mutators with validation",
+   "Custom methods",
+   "Avoiding division by zero"
+  ],
+  "prompt": "<p>Complete the <code>Movie</code> class by writing mutator methods with validation and a custom method that calculates the average rating.</p><ul>\n<li>A mutator for <code>totalRating</code> (<code>setTotalRating(double newTotalRating)</code>) that only accepts <b>non-negative</b> values.</li>\n<li>A mutator for <code>ratingCount</code> (<code>setRatingCount(int newRatingCount)</code>) that only accepts <b>positive</b> values.</li>\n<li>A method <code>getAverageRating()</code> that returns <code>totalRating</code> divided by <code>ratingCount</code>. If <code>ratingCount</code> is 0, return <code>0.0</code> to avoid dividing by zero.</li></ul>",
+  "starter": "public class Movie {\n    private String title;\n    private double totalRating;\n    private int ratingCount;\n    public Movie(String movieTitle) {\n        title = movieTitle;\n        totalRating = 0.0;\n        ratingCount = 0;\n    }\n    public String getTitle() {\n        return title;\n    }\n    public int getRatingCount() {\n        return ratingCount;\n    }\n    // TODO: Write a mutator method for totalRating\n    // Method name: setTotalRating\n    // Parameter: double newTotalRating\n    // TODO: Write a mutator method for ratingCount\n    // Method name: setRatingCount\n    // Parameter: int newRatingCount\n    // TODO: Write a method called getAverageRating\n}",
+  "output": "Movie: The Matrix\nTotal ratings received: 3\nAverage rating: 4.5",
+  "steps": [
+   {
+    "t": "Know what a mutator is",
+    "h": "<p>A <b>mutator</b> (setter) is a method that changes an instance variable. It almost always:</p><ul><li>is <code>public</code>, so other classes can use it,</li><li>returns nothing (<code>void</code>),</li><li>takes the new value as a parameter.</li></ul>\n<p>Since the instance variables are <code>private</code>, setters are the only way other classes can change them. That lets you add <b>validation</b>, rules that block bad values. The TODO comments give you each method's exact name and parameter.</p>"
+   },
+   {
+    "t": "Write setTotalRating: allow 0 and up",
+    "h": "<p>Under the first TODO's comments:</p>\n<pre><code class=\"language-java\">public void setTotalRating(double newTotalRating) {\n    if (newTotalRating >= 0) {\n        totalRating = newTotalRating;\n    }\n}</code></pre><p>\"Only accepts non-negative values\" means 0 or more is OK, so the check is <code>&gt;= 0</code>. If the value fails the check, the method does nothing, and <code>totalRating</code> keeps whatever it had before.</p>"
+   },
+   {
+    "t": "Write setRatingCount: allow only 1 and up",
+    "h": "<p>Under the second TODO's comments:</p>\n<pre><code class=\"language-java\">public void setRatingCount(int newRatingCount) {\n    if (newRatingCount > 0) {\n        ratingCount = newRatingCount;\n    }\n}</code></pre><p>This rule is different from the last one. \"Only accepts positive values\" means greater than 0, so the check is <code>&gt; 0</code>, and 0 is <b>not</b> allowed. Watch for that difference between <i>non-negative</i> and <i>positive</i> on the AP exam.</p>"
+   },
+   {
+    "t": "Write getAverageRating: check for zero before dividing",
+    "h": "<p>Under the last TODO:</p>\n<pre><code class=\"language-java\">public double getAverageRating() {\n    if (ratingCount == 0) {\n        return 0.0;\n    }\n    return totalRating / ratingCount;\n}</code></pre><ul>\n<li>When a movie has no ratings yet, <code>ratingCount</code> is 0, and dividing by 0 gives a nonsense answer. So check for 0 <b>first</b> and return <code>0.0</code> right away.</li>\n<li><code>return</code> ends the method immediately, so the division only runs when <code>ratingCount</code> isn't 0. You don't need an <code>else</code>.</li>\n<li><code>totalRating</code> is a <code>double</code>, so the division keeps the decimal: 13.5 / 3 = 4.5.</li></ul>"
+   },
+   {
+    "t": "Check against the expected output",
+    "h": "<p>In the expected output, the movie has 3 ratings and an average of 4.5, so the total must be 13.5 (4.5 × 3). Your setters store those values, <code>getRatingCount()</code> prints 3, and <code>getAverageRating()</code> returns 13.5 / 3 = 4.5.</p>"
+   }
+  ],
+  "solution": "public class Movie {\n    private String title;\n    private double totalRating;\n    private int ratingCount;\n    public Movie(String movieTitle) {\n        title = movieTitle;\n        totalRating = 0.0;\n        ratingCount = 0;\n    }\n    public String getTitle() {\n        return title;\n    }\n    public int getRatingCount() {\n        return ratingCount;\n    }\n    // TODO: Write a mutator method for totalRating\n    // Method name: setTotalRating\n    // Parameter: double newTotalRating\n    public void setTotalRating(double newTotalRating) {\n        if (newTotalRating >= 0) {\n            totalRating = newTotalRating;\n        }\n    }\n    // TODO: Write a mutator method for ratingCount\n    // Method name: setRatingCount\n    // Parameter: int newRatingCount\n    public void setRatingCount(int newRatingCount) {\n        if (newRatingCount > 0) {\n            ratingCount = newRatingCount;\n        }\n    }\n    // TODO: Write a method called getAverageRating\n    public double getAverageRating() {\n        if (ratingCount == 0) {\n            return 0.0;\n        }\n        return totalRating / ratingCount;\n    }\n}",
+  "rubric": [
+   [
+    "<code>setTotalRating</code> header: <code>public void setTotalRating(double newTotalRating)</code>",
+    1
+   ],
+   [
+    "Only sets <code>totalRating</code> when the value is <code>&gt;= 0</code>",
+    1
+   ],
+   [
+    "Assigns the parameter to <code>totalRating</code>",
+    1
+   ],
+   [
+    "<code>setRatingCount</code> header: <code>public void setRatingCount(int newRatingCount)</code>",
+    1
+   ],
+   [
+    "Only sets <code>ratingCount</code> when the value is <code>&gt; 0</code>",
+    1
+   ],
+   [
+    "Assigns the parameter to <code>ratingCount</code>",
+    1
+   ],
+   [
+    "<code>getAverageRating</code> header returns a <code>double</code>",
+    1
+   ],
+   [
+    "Returns 0.0 when <code>ratingCount</code> is 0",
+    1
+   ],
+   [
+    "Otherwise returns <code>totalRating / ratingCount</code>",
+    1
+   ],
+   [
+    "The zero check happens before the division",
+    1
+   ]
+  ],
+  "mistakes": [
+   "Mixing up the two checks: ratings use <code>&gt;= 0</code> (0 allowed), and counts use <code>&gt; 0</code> (0 not allowed).",
+   "Dividing first and checking for zero afterward.",
+   "Making the mutators return a value. Setters are <code>void</code>.",
+   "Casting the result to <code>int</code>, which loses the .5."
+  ]
+ },
+ {
+  "id": "jf-player-battle",
+  "num": 3,
+  "title": "Player Battle System",
+  "topic": "Class Creation",
+  "mins": 15,
+  "points": 10,
+  "skills": [
+   "Objects as parameters",
+   "Same-class private access",
+   "null checks",
+   "Calling your own methods"
+  ],
+  "prompt": "<p>Complete the code to create a battle system where <code>Player</code> objects interact with each other. Complete two instance methods:</p><ul>\n<li><code>canDefeat(Player opponent)</code>: if the opponent is <code>null</code>, return <code>false</code>. Otherwise return <code>true</code> if the current player's <code>power</code> is greater than <code>opponent.power</code>, and <code>false</code> otherwise.</li>\n<li><code>challengePlayer(Player opponent)</code>: if the opponent is <code>null</code>, return <code>\"No opponent to challenge!\"</code>. Then call <code>canDefeat</code>. If it returns <code>true</code>, return <code>\"[current player's name] defeats [opponent's name]!\"</code>. If it returns <code>false</code>, return <code>\"[opponent's name] is too strong for [current player's name]!\"</code>.</li></ul>",
+  "starter": "public class Player {\n    private String name;\n    private int power;\n    public Player(String playerName, int playerPower) {\n        name = playerName;\n        power = playerPower;\n    }\n    // Determine if this player can defeat the opponent\n    public boolean canDefeat(Player opponent) {\n        // Complete your code here\n    }\n    // Challenge an opponent and return the battle result\n    public String challengePlayer(Player opponent) {\n        // Complete your code here\n    }\n}",
+  "output": "true\nfalse\nfalse\nWarrior defeats Mage!\nWarrior is too strong for Mage!\nKnight defeats Warrior!\nNo opponent to challenge!",
+  "steps": [
+   {
+    "t": "Understand whose data you're using",
+    "h": "<p>Every method here involves <b>two</b> players. In a call like <code>warrior.challengePlayer(mage)</code>:</p><ul>\n<li>The <b>current player</b> is <code>warrior</code>, the object before the dot. Plain <code>name</code> and <code>power</code> mean <i>its</i> values.</li>\n<li>The <b>opponent</b> is <code>mage</code>, the parameter. <code>opponent.name</code> and <code>opponent.power</code> mean <i>its</i> values.</li></ul>\n<p><code>name</code> and <code>power</code> are <code>private</code>, but you're still allowed to write <code>opponent.power</code>. Private means \"only code inside the <code>Player</code> class,\" and <code>opponent</code> is also a <code>Player</code>, so it counts.</p>"
+   },
+   {
+    "t": "canDefeat: handle null first",
+    "h": "<p>Replace the <code>// Complete your code here</code> inside <code>canDefeat</code>. Begin with the null check:</p>\n<pre><code class=\"language-java\">if (opponent == null) {\n    return false;\n}</code></pre><p><code>null</code> means \"no player at all.\" If you tried <code>opponent.power</code> when <code>opponent</code> is null, the program would crash with a <code>NullPointerException</code>. Checking first and returning right away means the rest of the method only runs when there's a real opponent.</p>"
+   },
+   {
+    "t": "canDefeat: compare the powers",
+    "h": "<p>After the null check, add one line:</p>\n<pre><code class=\"language-java\">return power > opponent.power;</code></pre><p><code>power &gt; opponent.power</code> is already <code>true</code> or <code>false</code>, so you can return it directly. Use <code>&gt;</code>, not <code>&gt;=</code>: the problem says <i>greater than</i>, so a tie is <b>not</b> a win.</p><p>The whole method now returns a value on every path, so it compiles.</p>"
+   },
+   {
+    "t": "challengePlayer: check for null with its own message",
+    "h": "<p>Inside <code>challengePlayer</code>, start with:</p>\n<pre><code class=\"language-java\">if (opponent == null) {\n    return \"No opponent to challenge!\";\n}</code></pre><p>You might think <code>canDefeat</code> already handles null, but it only returns <code>false</code>. If you skipped this check, the code would go on to build the \"too strong\" message using <code>opponent.name</code>, and that would crash on null. This method needs its own check, and the problem gives the exact text to return.</p>"
+   },
+   {
+    "t": "challengePlayer: call canDefeat and build the message",
+    "h": "<pre><code class=\"language-java\">if (canDefeat(opponent)) {\n    return name + \" defeats \" + opponent.name + \"!\";\n} else {\n    return opponent.name + \" is too strong for \" + name + \"!\";\n}</code></pre><ul>\n<li><code>canDefeat(opponent)</code> with nothing in front calls the method on the <b>current</b> player. The problem tells you to use it rather than comparing powers again.</li>\n<li>For a <b>win</b>, the current player's name goes first: \"Warrior defeats Mage!\"</li>\n<li>For a <b>loss</b>, the <b>opponent's</b> name goes first: \"Warrior is too strong for Mage!\" (when Mage is the one challenging).</li>\n<li>Include the spaces inside the quotes (<code>\" defeats \"</code>), or the words run together.</li></ul>"
+   },
+   {
+    "t": "Trace the expected output",
+    "h": "<p>With Warrior (power 80), Mage (50) and Knight (100):</p><ul>\n<li><code>warrior.canDefeat(mage)</code>: 80 &gt; 50, true. <code>mage.canDefeat(warrior)</code>: 50 &gt; 80, false. <code>canDefeat(null)</code>: false.</li>\n<li><code>warrior.challengePlayer(mage)</code>: Warrior wins, giving \"Warrior defeats Mage!\"</li>\n<li><code>mage.challengePlayer(warrior)</code>: Mage loses, so the opponent's name comes first: \"Warrior is too strong for Mage!\"</li>\n<li><code>knight.challengePlayer(warrior)</code>: 100 &gt; 80, giving \"Knight defeats Warrior!\". A null opponent gives \"No opponent to challenge!\".</li></ul>"
+   }
+  ],
+  "solution": "public class Player {\n    private String name;\n    private int power;\n    public Player(String playerName, int playerPower) {\n        name = playerName;\n        power = playerPower;\n    }\n    // Determine if this player can defeat the opponent\n    public boolean canDefeat(Player opponent) {\n        // Complete your code here\n        if (opponent == null) {\n            return false;\n        }\n        return power > opponent.power;\n    }\n    // Challenge an opponent and return the battle result\n    public String challengePlayer(Player opponent) {\n        // Complete your code here\n        if (opponent == null) {\n            return \"No opponent to challenge!\";\n        }\n        if (canDefeat(opponent)) {\n            return name + \" defeats \" + opponent.name + \"!\";\n        } else {\n            return opponent.name + \" is too strong for \" + name + \"!\";\n        }\n    }\n}",
+  "rubric": [
+   [
+    "<code>canDefeat</code> checks <code>opponent == null</code> first",
+    1
+   ],
+   [
+    "Returns <code>false</code> for a null opponent",
+    1
+   ],
+   [
+    "Compares <code>power &gt; opponent.power</code>",
+    1
+   ],
+   [
+    "Returns the result of the comparison (true/false) on every path",
+    1
+   ],
+   [
+    "<code>challengePlayer</code> checks for null first",
+    1
+   ],
+   [
+    "Returns exactly <code>\"No opponent to challenge!\"</code> for null",
+    1
+   ],
+   [
+    "Calls <code>canDefeat(opponent)</code> to decide the result",
+    1
+   ],
+   [
+    "Win message: <code>name + \" defeats \" + opponent.name + \"!\"</code>",
+    1
+   ],
+   [
+    "Loss message: <code>opponent.name + \" is too strong for \" + name + \"!\"</code>",
+    1
+   ],
+   [
+    "Spaces and punctuation match the expected output",
+    1
+   ]
+  ],
+  "mistakes": [
+   "Using <code>opponent.power</code> before the null check, which crashes on null.",
+   "Using <code>&gt;=</code>, which makes ties count as wins.",
+   "Repeating the power comparison in <code>challengePlayer</code> instead of calling <code>canDefeat</code>, which the problem asks you to use.",
+   "Swapping the names in the loss message.",
+   "Leaving out the spaces: <code>name + \"defeats\" + ...</code> gives WarriordefeatsMage!"
+  ]
+ },
+ {
+  "id": "jf-product-inventory",
+  "num": 3,
+  "title": "Product Inventory Manager",
+  "topic": "Class Creation",
+  "mins": 15,
+  "points": 10,
+  "skills": [
+   "this keyword",
+   "Parameter shadowing",
+   "Returning this"
+  ],
+  "prompt": "<p>Complete the code for a <code>Product</code> class that manages inventory items in a store. Complete the <code>updateProduct</code> method by:</p><ol>\n<li>Using <code>this</code> to assign the <code>name</code> parameter to the instance variable.</li>\n<li>Using <code>this</code> to assign the <code>price</code> parameter to the instance variable.</li>\n<li>Using <code>this</code> to assign the <code>quantity</code> parameter to the instance variable.</li>\n<li>Returning the current <code>Product</code> object using <code>this</code>.</li></ol>\n<p><small class=\"muted\">Your teacher's starter code was cut off in what I received. The end of <code>updateProduct</code> and the <code>getInfo</code> method are filled in to match the expected output.</small></p>",
+  "starter": "public class Main {\n    public static void main(String[] args) {\n        Product product = new Product(\"Laptop\", 999.99, 5);\n        System.out.println(\"Original Product: \" + product.getInfo());\n        product.updateProduct(\"Gaming Laptop\", 1299.99, 3);\n        System.out.println(\"Updated Product: \" + product.getInfo());\n    }\n}\n\nclass Product {\n    private String name;\n    private double price;\n    private int quantity;\n\n    public Product(String name, double price, int quantity) {\n        this.name = name;\n        this.price = price;\n        this.quantity = quantity;\n    }\n\n    public Product updateProduct(String name, double price, int quantity) {\n        this.name =\n        this.price =\n        this.quantity =\n        return\n    }\n\n    public String getInfo() {\n        return name + \" - $\" + price + \" (Quantity: \" + quantity + \")\";\n    }\n}",
+  "output": "Original Product: Laptop - $999.99 (Quantity: 5)\nUpdated Product: Gaming Laptop - $1299.99 (Quantity: 3)",
+  "steps": [
+   {
+    "t": "See why this is needed",
+    "h": "<p>The parameters of <code>updateProduct</code> are named <code>name</code>, <code>price</code> and <code>quantity</code>, exactly the same as the instance variables. Inside the method, plain <code>name</code> refers to the <b>parameter</b>, because the closest scope wins. <code>this.name</code> refers to the <b>instance variable</b> of the object the method was called on. The constructor right above already uses this same pattern.</p>"
+   },
+   {
+    "t": "Finish the three assignments",
+    "h": "<pre><code class=\"language-java\">this.name = name;\nthis.price = price;\nthis.quantity = quantity;</code></pre><p>The starter already gives you the left side (<code>this.name =</code>). You fill in the right side with the parameter. Writing <code>name = name;</code> or <code>this.name = this.name;</code> would compile, but nothing would change.</p>"
+   },
+   {
+    "t": "Return the current object",
+    "h": "<pre><code class=\"language-java\">return this;</code></pre><p>The header says the method returns a <code>Product</code>, and <code>this</code> is the current Product. Returning it allows chaining, like <code>product.updateProduct(\"Tablet\", 299.99, 8).getInfo()</code>. <code>main</code> ignores the returned value here, which is allowed. Don't return <code>new Product(...)</code>: that's a different object.</p>"
+   }
+  ],
+  "solution": "class Product {\n    private String name;\n    private double price;\n    private int quantity;\n\n    public Product(String name, double price, int quantity) {\n        this.name = name;\n        this.price = price;\n        this.quantity = quantity;\n    }\n\n    public Product updateProduct(String name, double price, int quantity) {\n        this.name = name;\n        this.price = price;\n        this.quantity = quantity;\n        return this;\n    }\n\n    public String getInfo() {\n        return name + \" - $\" + price + \" (Quantity: \" + quantity + \")\";\n    }\n}",
+  "rubric": [
+   [
+    "Header unchanged: <code>public Product updateProduct(String name, double price, int quantity)</code>",
+    1
+   ],
+   [
+    "<code>this.name = name;</code>",
+    2
+   ],
+   [
+    "<code>this.price = price;</code>",
+    2
+   ],
+   [
+    "<code>this.quantity = quantity;</code>",
+    2
+   ],
+   [
+    "<code>return this;</code>",
+    2
+   ],
+   [
+    "Doesn't create a new Product object",
+    1
+   ]
+  ],
+  "mistakes": [
+   "Writing <code>name = name;</code>, which assigns the parameter to itself.",
+   "Writing <code>this.name = this.name;</code>, which assigns the instance variable to itself and changes nothing.",
+   "Returning <code>new Product(name, price, quantity)</code>. That's a different object, not the current one.",
+   "Forgetting <code>return this;</code>, which is a compile error because the return type is <code>Product</code>."
+  ]
+ }
+]

@@ -120,18 +120,31 @@ route('/class-notes/inbox', (view) => {
   });
 });
 
+// Splits a note into its numbered sections and puts each question right after the section it tests (q.sec = section number).
+function cnBody(n, render) {
+  const parts = n.html.split(/(?=<h2[\s>])/);
+  let sec = 0, out = '';
+  const used = new Set();
+  parts.forEach(part => {
+    if (/^<h2[\s>]/.test(part)) sec++;
+    out += `<div class="prose cn-notes">${part}</div>`;
+    const qs = n.questions.filter(q => q.sec === sec && sec > 0);
+    if (qs.length) { qs.forEach(q => used.add(q)); out += `<section class="cn-qs cn-qs-inline"><p class="muted" style="margin:0 0 4px"><b>✏️ Check your understanding</b></p>${qs.map(render).join('')}</section>`; }
+  });
+  const rest = n.questions.filter(q => !used.has(q));
+  if (rest.length) out += `<section class="cn-qs"><h2>✏️ Check your understanding</h2><p class="muted">Answer these to make sure the notes stuck. Wrong answers go to your mistake review.</p>${rest.map(render).join('')}</section>`;
+  return out;
+}
 route('/class-notes/:uid', (view, p) => {
   const u = UNIT[p.uid]; if (!u) return;
   const c = COURSE[u.course];
   const notes = (NOTES_BY_UNIT[u.id] || []).slice().sort((a, b) => b.date.localeCompare(a.date));
   const allQs = []; let qi = 0;
-  notes.forEach(n => n.questions.forEach(q => allQs.push(q)));
   const ui = c.units.indexOf(u), prev = c.units[ui - 1], next = c.units[ui + 1];
   view.innerHTML = `<div class="wrap narrow cn-page"><div class="crumb"><a href="#/class-notes">Class Notes</a> / <span>${c.emoji} ${esc(c.title)}</span></div>
     <div class="spread"><h1 style="font-size:2rem;margin:6px 0">${esc(u.title)}</h1><span class="row" style="gap:6px"><button class="btn sm primary" id="cn-suggest">✍️ Suggest notes</button><a class="btn sm" href="#/learn/${u.id}/0">📖 Study this unit →</a></span></div>
     ${notes.length ? notes.map((n, si) => `<details class="card cn-session" ${si === 0 ? 'open' : ''}><summary><span class="pill">🗓 ${esc(cnDate(n.date))}</span><b>${esc(n.title)}</b><small class="muted">${n.questions.length} questions</small></summary>
-      <div class="prose cn-notes">${n.html}</div>
-      ${n.questions.length ? `<section class="cn-qs"><h2>✏️ Check your understanding</h2><p class="muted">Answer these to make sure the notes stuck. Wrong answers go to your mistake review.</p>${n.questions.map(q => inlineQ(q, qi++)).join('')}</section>` : ''}</details>`).join('')
+      ${cnBody(n, q => { allQs.push(q); return inlineQ(q, qi++); })}</details>`).join('')
       : `<div class="empty card"><span class="big">🗒️</span><h2>No class notes for this unit yet</h2><p>Notes will show up here after they're added. Meanwhile, the unit's lessons are a good place to study.</p><div class="row" style="justify-content:center"><button class="btn primary" id="cn-suggest2">✍️ Suggest notes for this unit</button><a class="btn" href="#/learn/${u.id}/0">Open the lessons →</a></div></div>`}
     <div class="lesson-nav noprint">${prev ? `<a class="btn" href="#/class-notes/${prev.id}">← ${esc(cnShort(prev.title))}</a>` : '<span></span>'}${next ? `<a class="btn" href="#/class-notes/${next.id}">${esc(cnShort(next.title))} →</a>` : '<span></span>'}</div>
     </div>${footer()}`;

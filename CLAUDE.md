@@ -17,3 +17,8 @@ The build checks for these and stops with an error if they are missing.
 ## Before you commit
 Run `git fetch origin main` and merge or rebase first. More than one session pushes to this repo.
 Never rebuild `index.html` from an old copy of `source/`, because that undoes other sessions' work.
+
+## Always change the source, then build
+`index.html` is generated from `source/` by `source/build.mjs`. Put every change in `source/` too.
+A change made only to `index.html` is lost the next time anyone builds.
+(JuiceFrq and the Nov 24 class notes were once only in `index.html`. They were copied back into `source/` on 2026-12-08.)

@@ -1,0 +1,264 @@
+{
+ "id": "cn-csa3-2026-11-24",
+ "unit": "csa3",
+ "date": "2026-11-24",
+ "title": "Strings, copying objects, static, scope and this",
+ "html": "<div class=\"cn-summary\"><p><b>Big idea:</b> Strings never change, object variables hold references (so copy carefully), <code>static</code> members belong to the class, every variable has a scope, and <code>this</code> means the current object.</p><p><b>Covers AP CSA topics:</b> String immutability · 3.6 Passing and Returning References · 3.7 Class Variables and Methods · 3.8 Scope and Access · 3.9 this Keyword</p></div><h2>1. Strings Are Immutable</h2>\n<ul>\n<li>A <code>String</code> can never be changed after it is created. When a string seems to be \"edited\", Java actually makes a <strong>new</strong> String with the new value and points the variable at it.</li>\n<li>String methods that look like they change it (<code>toUpperCase()</code>, <code>substring()</code>, <code>replace()</code>, <code>concat()</code>) <strong>return a new String</strong>. The original stays the same.</li>\n</ul>\n<pre><code class=\"language-java\">String s = &quot;Hello&quot;;\ns += &quot; world&quot;;          // makes a NEW String &quot;Hello world&quot;; s now refers to it\nString t = s.toUpperCase();\nSystem.out.println(s);  // Hello world   (unchanged)\nSystem.out.println(t);  // HELLO WORLD\ns.toUpperCase();        // the result is thrown away, so s does not change\n</code></pre>\n<h2>2. Copying Objects (Shallow vs. Deep)</h2>\n<ul>\n<li><strong>Shallow copy (alias):</strong> <code>Person b = a;</code> copies the <em>reference</em>. Both variables point to the <strong>same object</strong>, so a change through one shows up in the other.</li>\n<li><strong>Deep copy:</strong> a brand-new object in a different memory location that holds the <strong>same data</strong>. Changing one does not affect the other.</li>\n<li>Make a deep copy when an object should not be changed by outside code, or when changes to the copy should not affect the original.</li>\n<li>How to do it: create a new object and set all of its instance data equal to the original's. If the constructor takes every value as a parameter, you can do this in one step.</li>\n<li>A <strong>copy constructor</strong> takes an object of the same class and copies all of its data.</li>\n</ul>\n<pre><code class=\"language-java\">public class Address\n{\n    private String street, city, state;\n    private int zip;\n\n    public Address(String street, String city, String state, int zip)\n    {\n        this.street = street; this.city = city;\n        this.state = state;   this.zip = zip;\n    }\n\n    // copy constructor (deep copy)\n    public Address(Address other)\n    {\n        this.street = other.street;   // allowed: same class\n        this.city = other.city;\n        this.state = other.state;\n        this.zip = other.zip;\n    }\n\n    public String getCity() { return city; }\n    public void setCity(String c) { city = c; }\n}\n</code></pre>\n<h2>3. Parameters of the Same Class vs. a Different Class</h2>\n<ul>\n<li>A method can use the <strong>private</strong> variables and methods of a parameter <strong>only if the parameter's type is the same class</strong> the method is written in.</li>\n<li>For a parameter of a different class, you have to use that class's public methods (getters and setters).</li>\n</ul>\n<pre><code class=\"language-java\">public class Person\n{\n    private String name;\n    private Address addr;\n\n    // the parameter is a Person, so otherPerson.addr (private) is allowed\n    public void copyAddress(Person otherPerson)\n    {\n        addr = new Address(otherPerson.addr);    // deep copy\n    }\n\n    // the parameter is an Address (a different class), so its private city can't be used directly\n    public void copyCity(Address otherAddr)\n    {\n        // addr.city = otherAddr.city;          // ERROR: city is private in Address\n        addr.setCity(otherAddr.getCity());      // OK: public methods\n    }\n}\n</code></pre>\n<h2>4. Returning an Object</h2>\n<ul>\n<li>Methods can return objects, either to give back an instance variable or to return a deep copy.</li>\n<li><strong>Watch out:</strong> returning a reference to a private mutable object lets the caller change your object's internal data. Return a deep copy to protect it.</li>\n</ul>\n<pre><code class=\"language-java\">public class Person\n{\n    private String name;\n    private Address addr;\n\n    public Person(String name, Address addr)\n    {\n        this.name = name;\n        this.addr = new Address(addr);   // store a copy\n    }\n\n    // UNSAFE: the caller gets the real object\n    public Address getAddressUnsafe() { return addr; }\n\n    // SAFE: the caller gets a deep copy\n    public Address getAddress() { return new Address(addr); }\n}\n\n// in main:\nPerson p = new Person(&quot;Ana&quot;, new Address(&quot;123 Main St&quot;, &quot;Anytown&quot;, &quot;NY&quot;, 12345));\np.getAddressUnsafe().setCity(&quot;Elsewhere&quot;);  // p's city is now changed\np.getAddress().setCity(&quot;Nowhere&quot;);          // only the copy changes; p is fine\n</code></pre>\n<h2>5. Chaining Method Calls</h2>\n<ul>\n<li>When a method returns an object, you can call another method on the result right away, without saving it in a variable first. The calls run left to right.</li>\n</ul>\n<pre><code class=\"language-java\">Person p1 = new Person(&quot;Ana&quot;, new Address(&quot;123 Main St&quot;, &quot;Anytown&quot;, &quot;NY&quot;, 12345));\nSystem.out.println(p1.getAddress().getCity());   // Anytown\n// the same thing in two steps:\nAddress a = p1.getAddress();\nSystem.out.println(a.getCity());\n</code></pre>\n<h2>6. Class (static) Variables and Methods</h2>\n<ul>\n<li><strong>Instance variables belong to each object. Static variables belong to the class</strong>, so there is one shared copy that every object uses.</li>\n<li>You've already used static members from the <code>Math</code> class (<code>Math.sqrt()</code>, <code>Math.PI</code>). Now you can write your own.</li>\n<li><strong>Static methods</strong> behave the same for the whole class and are called with the <strong>class name</strong>: <code>ClassName.method()</code>.</li>\n<li>A static method <strong>can</strong> read and change static variables and call other static methods.</li>\n<li>A static method <strong>cannot</strong> use instance variables, call instance methods, or use <code>this</code>, unless it is given an object through a parameter.</li>\n<li>Example: <code>main</code> is static. It can call other static methods directly, but it has to create an object before it can call an instance method.</li>\n</ul>\n<pre><code class=\"language-java\">public class Student\n{\n    private static int count = 0;   // shared by every Student\n    private String name;            // each Student has its own\n\n    public Student(String name)\n    {\n        this.name = name;\n        count++;                    // instance code CAN use static variables\n    }\n\n    public static int getCount()\n    {\n        return count;               // OK\n        // return name;             // ERROR: static method can't use an instance variable\n    }\n\n    public static void main(String[] args)\n    {\n        new Student(&quot;Ana&quot;);\n        new Student(&quot;Ben&quot;);\n        System.out.println(Student.getCount());  // 2\n    }\n}\n</code></pre>\n<h2>7. Constants (<code>final</code>)</h2>\n<ul>\n<li>Putting the <code>final</code> <strong>keyword</strong> in front of a variable means its value can't be changed after it is set.</li>\n<li>Constants are usually <code>public static final</code> and named in ALL_CAPS. This is why you can't overwrite <code>Math.PI</code>.</li>\n</ul>\n<pre><code class=\"language-java\">public class TestFinal\n{\n    public static final double PI = 3.14;\n\n    public static void main(String[] args)\n    {\n        System.out.println(PI);\n        // PI = 4.2;   // compile error: cannot assign a value to final variable PI\n    }\n}\n</code></pre>\n<h2>8. Scope and Access</h2>\n<ul>\n<li>A variable can only be used inside its <strong>scope</strong>, meaning the <code>{ }</code> block where it was declared.</li>\n<li><strong>if/else block:</strong> only usable inside that block.</li>\n<li><strong>for loop variable</strong> (and variables declared in the loop body): only usable inside the loop. Body variables are created fresh on every iteration.</li>\n<li><strong>Local variables and parameters in a method:</strong> only usable in that method, and created fresh every time the method is called.</li>\n<li><strong>Instance and static variables:</strong> usable throughout the class. These are the <strong>only</strong> variables that can be marked <code>public</code> or <code>private</code>.</li>\n<li>You <strong>cannot</strong> declare a <code>static</code> variable inside a method, and local variables can't have <code>public</code> or <code>private</code>.</li>\n</ul>\n<pre><code class=\"language-java\">public class ScopeDemo\n{\n    private int total = 0;           // instance: usable in every instance method\n    private static int calls = 0;    // static: usable everywhere in the class\n\n    public void run(int n)           // n: usable only in run\n    {\n        calls++;\n        int sum = 0;                 // local: usable only in run\n        for (int i = 0; i &lt; n; i++)  // i: usable only in the loop\n        {\n            int sq = i * i;          // sq: new every iteration\n            sum += sq;\n        }\n        // System.out.println(i);    // ERROR: i is out of scope\n        // System.out.println(sq);   // ERROR: sq is out of scope\n\n        if (sum &gt; 10)\n        {\n            String msg = &quot;big&quot;;      // msg: only inside the if\n            System.out.println(msg);\n        }\n        // System.out.println(msg);  // ERROR: msg is out of scope\n        total += sum;                // OK: instance variable\n    }\n\n    public void other()\n    {\n        // System.out.println(sum);  // ERROR: sum belongs to run()\n        System.out.println(total);   // OK\n    }\n}\n</code></pre>\n<h2>9. The <code>this</code> Keyword</h2>\n<ul>\n<li>Inside a method or constructor, <code>this</code> refers to the <strong>current object</strong>, the one the method was called on.</li>\n<li>Good practice: write <code>this.variable</code> when you use an instance variable, so it's clear it isn't a local variable.</li>\n<li><strong>Shadowing:</strong> if a local variable or parameter has the same name as an instance variable, the one with the <strong>most specific (closest) scope wins</strong>. You then <strong>need</strong> <code>this.</code> to reach the instance variable.</li>\n<li><code>this</code> can also be passed as an argument to send the current object to another method.</li>\n<li>Static methods have no <code>this</code>, because there is no current object.</li>\n</ul>\n<pre><code class=\"language-java\">public class Person\n{\n    private String name;\n    private String email;\n    private String phoneNumber;\n\n    public Person(String name)\n    {\n        this.name = name;        // this.name = instance variable, name = parameter\n        // name = name;          // BUG: assigns the parameter to itself\n    }\n\n    public boolean sameName(Person other)\n    {\n        return this.name.equals(other.name);\n    }\n\n    public void register(Directory d)\n    {\n        d.add(this);             // passes the current object\n    }\n}\n</code></pre>",
+ "text": "Big idea: Strings never change, object variables hold references (so copy carefully), static members belong to the class, every variable has a scope, and this means the current object. Covers AP CSA topics: String immutability · 3.6 Passing and Returning References · 3.7 Class Variables and Methods · 3.8 Scope and Access · 3.9 this Keyword 1. Strings Are Immutable A String can never be changed after it is created. When a string seems to be \"edited\", Java actually makes a new String with the new value and points the variable at it. String methods that look like they change it ( toUpperCase() , substring() , replace() , concat() ) return a new String . The original stays the same. String s = \"Hello\"; s += \" world\"; // makes a NEW String \"Hello world\"; s now refers to it String t = s.toUpperCase(); System.out.println(s); // Hello world (unchanged) System.out.println(t); // HELLO WORLD s.toUpperCase(); // the result is thrown away, so s does not change 2. Copying Objects (Shallow vs. Deep) Shallow copy (alias): Person b = a; copies the reference . Both variables point to the same object , so a change through one shows up in the other. Deep copy: a brand-new object in a different memory location that holds the same data . Changing one does not affect the other. Make a deep copy when an object should not be changed by outside code, or when changes to the copy should not affect the original. How to do it: create a new object and set all of its instance data equal to the original's. If the constructor takes every value as a parameter, you can do this in one step. A copy constructor takes an object of the same class and copies all of its data. public class Address { private String street, city, state; private int zip; public Address(String street, String city, String state, int zip) { this.street = street; this.city = city; this.state = state; this.zip = zip; } // copy constructor (deep copy) public Address(Address other) { this.street = other.street; // allowed: same class this.city = other.city; this.state = other.state; this.zip = other.zip; } public String getCity() { return city; } public void setCity(String c) { city = c; } } 3. Parameters of the Same Class vs. a Different Class A method can use the private variables and methods of a parameter only if the parameter's type is the same class the method is written in. For a parameter of a different class, you have to use that class's public methods (getters and setters). public class Person { private String name; private Address addr; // the parameter is a Person, so otherPerson.addr (private) is allowed public void copyAddress(Person otherPerson) { addr = new Address(otherPerson.addr); // deep copy } // the parameter is an Address (a different class), so its private city can't be used directly public void copyCity(Address otherAddr) { // addr.city = otherAddr.city; // ERROR: city is private in Address addr.setCity(otherAddr.getCity()); // OK: public methods } } 4. Returning an Object Methods can return objects, either to give back an instance variable or to return a deep copy. Watch out: returning a reference to a private mutable object lets the caller change your object's internal data. Return a deep copy to protect it. public class Person { private String name; private Address addr; public Person(String name, Address addr) { this.name = name; this.addr = new Address(addr); // store a copy } // UNSAFE: the caller gets the real object public Address getAddressUnsafe() { return addr; } // SAFE: the caller gets a deep copy public Address getAddress() { return new Address(addr); } } // in main: Person p = new Person(\"Ana\", new Address(\"123 Main St\", \"Anytown\", \"NY\", 12345)); p.getAddressUnsafe().setCity(\"Elsewhere\"); // p's city is now changed p.getAddress().setCity(\"Nowhere\"); // only the copy changes; p is fine 5. Chaining Method Calls When a method returns an object, you can call another method on the result right away, without saving it in a variable first. The calls run left to right. Person p1 = new Person(\"Ana\", new Address(\"123 Main St\", \"Anytown\", \"NY\", 12345)); System.out.println(p1.getAddress().getCity()); // Anytown // the same thing in two steps: Address a = p1.getAddress(); System.out.println(a.getCity()); 6. Class (static) Variables and Methods Instance variables belong to each object. Static variables belong to the class , so there is one shared copy that every object uses. You've already used static members from the Math class ( Math.sqrt() , Math.PI ). Now you can write your own. Static methods behave the same for the whole class and are called with the class name : ClassName.method() . A static method can read and change static variables and call other static methods. A static method cannot use instance variables, call instance methods, or use this , unless it is given an object through a parameter. Example: main is static. It can call other static methods directly, but it has to create an object before it can call an instance method. public class Student { private static int count = 0; // shared by every Student private String name; // each Student has its own public Student(String name) { this.name = name; count++; // instance code CAN use static variables } public static int getCount() { return count; // OK // return name; // ERROR: static method can't use an instance variable } public static void main(String[] args) { new Student(\"Ana\"); new Student(\"Ben\"); System.out.println(Student.getCount()); // 2 } } 7. Constants ( final ) Putting the final keyword in front of a variable means its value can't be changed after it is set. Constants are usually public static final and named in ALL_CAPS. This is why you can't overwrite Math.PI . public class TestFinal { public static final double PI = 3.14; public static void main(String[] args) { System.out.println(PI); // PI = 4.2; // compile error: cannot assign a value to final variable PI } } 8. Scope and Access A variable can only be used inside its scope , meaning the { } block where it was declared. if/else block: only usable inside that block. for loop variable (and variables declared in the loop body): only usable inside the loop. Body variables are created fresh on every iteration. Local variables and parameters in a method: only usable in that method, and created fresh every time the method is called. Instance and static variables: usable throughout the class. These are the only variables that can be marked public or private . You cannot declare a static variable inside a method, and local variables can't have public or private . public class ScopeDemo { private int total = 0; // instance: usable in every instance method private static int calls = 0; // static: usable everywhere in the class public void run(int n) // n: usable only in run { calls++; int sum = 0; // local: usable only in run for (int i = 0; i < n; i++) // i: usable only in the loop { int sq = i * i; // sq: new every iteration sum += sq; } // System.out.println(i); // ERROR: i is out of scope // System.out.println(sq); // ERROR: sq is out of scope if (sum > 10) { String msg = \"big\"; // msg: only inside the if System.out.println(msg); } // System.out.println(msg); // ERROR: msg is out of scope total += sum; // OK: instance variable } public void other() { // System.out.println(sum); // ERROR: sum belongs to run() System.out.println(total); // OK } } 9. The this Keyword Inside a method or constructor, this refers to the current object , the one the method was called on. Good practice: write this.variable when you use an instance variable, so it's clear it isn't a local variable. Shadowing: if a local variable or parameter has the same name as an instance variable, the one with the most specific (closest) scope wins . You then need this. to reach the instance variable. this can also be passed as an argument to send the current object to another method. Static methods have no this , because there is no current object. public class Person { private String name; private String email; private String phoneNumber; public Person(String name) { this.name = name; // this.name = instance variable, name = parameter // name = name; // BUG: assigns the parameter to itself } public boolean sameName(Person other) { return this.name.equals(other.name); } public void register(Directory d) { d.add(this); // passes the current object } }",
+ "questions": [
+  {
+   "q": "Consider the following `Person` class.",
+   "lang": "java",
+   "code": "public class Person\n{\n    private String name;            // Line 3\n    private Address addr;           // Line 4\n    private static int count = 0;   // Line 5\n\n    public Person(String name, Address addr)   // Line 7\n    {\n        this.name = name;\n        this.addr = new Address(addr);\n        count++;\n    }\n\n    public Address getAddress()     // Line 14\n    {\n        return new Address(addr);\n    }\n\n    public static int getCount()    // Line 19\n    {\n        return count;\n    }\n}",
+   "ask": "Which of the following lines is the header of a **class (static) method**?",
+   "choices": [
+    "Line 5",
+    "Line 7",
+    "Line 14",
+    "Line 19"
+   ],
+   "a": 3,
+   "why": "Line 19 has the keyword `static` and a return type, so it is a class method. Line 5 is a static *variable*, Line 7 is a constructor header, and Line 14 is an instance method header.",
+   "id": "cn-csa3-2026-11-24-q1",
+   "kind": "mcq",
+   "type": "quiz",
+   "sec": 6
+  },
+  {
+   "q": "Consider the `Person` class from the previous question.",
+   "lang": "java",
+   "code": "public class Person\n{\n    private String name;            // Line 3\n    private Address addr;           // Line 4\n    private static int count = 0;   // Line 5\n\n    public Person(String name, Address addr)   // Line 7\n    {\n        this.name = name;\n        this.addr = new Address(addr);\n        count++;\n    }\n\n    public Address getAddress()     // Line 14\n    {\n        return new Address(addr);\n    }\n\n    public static int getCount()    // Line 19\n    {\n        return count;\n    }\n}",
+   "ask": "Which of the following lines declare a variable that **belongs to the class** rather than to each `Person` object?",
+   "choices": [
+    "Line 3 only",
+    "Line 5 only",
+    "Lines 3 and 4 only",
+    "Lines 3, 4 and 5"
+   ],
+   "a": 1,
+   "why": "Only `count` on Line 5 is `static`, so there is one shared copy for the whole class. `name` and `addr` are instance variables, and every object gets its own.",
+   "id": "cn-csa3-2026-11-24-q2",
+   "kind": "mcq",
+   "type": "quiz",
+   "sec": 6
+  },
+  {
+   "q": "Consider the `Counter` class below, which will keep track of how many `Counter` objects have been created. The count should be shared by every object and should not be directly accessible outside the class. A method `getTotal` that returns the count is intended to be called using the class name.",
+   "lang": "java",
+   "code": "public class Counter\n{\n    /* missing code */\n}",
+   "ask": "Which of the following replacements for `/* missing code */` is the most appropriate implementation of the class?",
+   "choices": [
+    "`private int total;`  `public Counter() { total++; }`  `public int getTotal() { return total; }`",
+    "`public static int total;`  `public Counter() { total++; }`  `public static int getTotal() { return total; }`",
+    "`private static int total;`  `public Counter() { total++; }`  `public static int getTotal() { return total; }`",
+    "`private static int total;`  `private Counter() { total++; }`  `private static int getTotal() { return total; }`"
+   ],
+   "a": 2,
+   "why": "The count is shared, so it must be `static`, and it should be `private` so it can't be changed directly. `getTotal` is called with the class name, so it must be `public static`. The constructor must be `public` so other classes can create objects.",
+   "id": "cn-csa3-2026-11-24-q3",
+   "kind": "mcq",
+   "type": "quiz",
+   "sec": 6
+  },
+  {
+   "q": "Consider the design of a `Circle` class that will contain a constant for the value of pi that every `Circle` shares and that can never be changed, plus one `double` attribute for the radius. A partial definition of the class is shown.",
+   "lang": "java",
+   "code": "public class Circle\n{\n    /* missing code */\n    private double radius;\n}",
+   "ask": "Which of the following replacements for `/* missing code */` is the most appropriate?",
+   "choices": [
+    "`public static final double PI = 3.14159;`",
+    "`public final double PI;`",
+    "`private static double PI = 3.14159;`",
+    "`public static double final PI = 3.14159;`"
+   ],
+   "a": 0,
+   "why": "`static` makes one shared copy, `final` stops it from changing, and constants are named in ALL_CAPS. The keyword order `static double final` isn't valid Java.",
+   "id": "cn-csa3-2026-11-24-q4",
+   "kind": "mcq",
+   "type": "quiz",
+   "sec": 7
+  },
+  {
+   "q": "What best describes the result of executing the statement `s += \" world\";` when `s` refers to the String `\"Hello\"`?",
+   "choices": [
+    "The characters \" world\" are added to the end of the existing String object",
+    "A new String object `\"Hello world\"` is created and `s` now refers to it",
+    "A compile error occurs because Strings are immutable",
+    "`s` still refers to `\"Hello\"` because Strings can't change"
+   ],
+   "a": 1,
+   "why": "Strings are immutable, so the original object is never changed. Java builds a new String and stores its reference in `s`.",
+   "id": "cn-csa3-2026-11-24-q5",
+   "kind": "mcq",
+   "type": "quiz",
+   "sec": 1
+  },
+  {
+   "q": "Consider the following class. The class uses a copy constructor that is intended to create a **deep copy** of another `Point` object.",
+   "lang": "java",
+   "code": "public class Point\n{\n    private int x;\n    private int y;\n\n    public Point(int x, int y)\n    {\n        this.x = x;\n        this.y = y;\n    }\n\n    public Point(Point other)\n    {\n        /* missing code */\n    }\n}",
+   "ask": "Which of the following replacements for `/* missing code */` will correctly create a deep copy?",
+   "choices": [
+    "`other = this;`",
+    "`this = other;`",
+    "`x = other.x;  y = other.y;`",
+    "`Point p = other;`"
+   ],
+   "a": 2,
+   "why": "A deep copy gives the new object its own copies of the data. `other.x` is allowed because `other` is a `Point`, the same class. You can't assign to `this`, and the other two choices don't set the new object's variables.",
+   "id": "cn-csa3-2026-11-24-q6",
+   "kind": "mcq",
+   "type": "quiz",
+   "sec": 2
+  },
+  {
+   "q": "Consider the following `Person` class. The `getAddress` method is intended to let methods in other classes see a person's address **without** being able to change the `Person` object's `addr` instance variable. However, it does not work as intended.",
+   "lang": "java",
+   "code": "public class Person\n{\n    private Address addr;\n\n    public Person(Address a)\n    {\n        addr = new Address(a);\n    }\n\n    public Address getAddress()\n    {\n        return addr;\n    }\n}",
+   "ask": "Which of the following best explains why the `getAddress` method does NOT work as intended?",
+   "choices": [
+    "`getAddress` should be `private` so outside classes can't call it",
+    "`getAddress` returns a reference to the actual `Address` object, so the caller can call mutators on it and change the person's address",
+    "`getAddress` should have a `void` return type",
+    "An object cannot be returned from a method"
+   ],
+   "a": 1,
+   "why": "Returning `addr` hands out the real object. To protect it, return a deep copy: `return new Address(addr);`.",
+   "id": "cn-csa3-2026-11-24-q7",
+   "kind": "mcq",
+   "type": "quiz",
+   "sec": 4
+  },
+  {
+   "q": "Consider the following class definition. The class does not compile.",
+   "lang": "java",
+   "code": "public class Ticket\n{\n    private double price;\n    private static int sold = 0;\n\n    public static double getPrice()\n    {\n        return price;\n    }\n}",
+   "ask": "Which of the following best explains why the class does not compile?",
+   "choices": [
+    "`sold` must be declared `final`",
+    "A static method cannot access the instance variable `price` because there is no current object",
+    "`getPrice` must have a `void` return type",
+    "Static methods cannot have a return statement"
+   ],
+   "a": 1,
+   "why": "Static methods belong to the class, not to an object, so they can't use instance variables like `price`. Removing `static` from `getPrice` would fix it.",
+   "id": "cn-csa3-2026-11-24-q8",
+   "kind": "mcq",
+   "type": "quiz",
+   "sec": 6
+  },
+  {
+   "q": "Consider the following class definition.",
+   "lang": "java",
+   "code": "public class Game\n{\n    public static final int MAX_LIVES = 3;\n    private int lives;\n\n    public Game()\n    {\n        lives = MAX_LIVES;\n    }\n\n    public void extraLife()\n    {\n        MAX_LIVES = MAX_LIVES + 1;   // Line 13\n        lives++;\n    }\n}",
+   "ask": "Which of the following best identifies the reason the class does not compile?",
+   "choices": [
+    "`lives` cannot be set to a static variable in the constructor",
+    "Line 13 tries to change a `final` variable",
+    "`MAX_LIVES` should be `private`",
+    "`extraLife` must be static to use `MAX_LIVES`"
+   ],
+   "a": 1,
+   "why": "A `final` variable can't be assigned again after it gets its value. Instance methods are allowed to read static variables, so the constructor and `lives++` are fine.",
+   "id": "cn-csa3-2026-11-24-q9",
+   "kind": "mcq",
+   "type": "quiz",
+   "sec": 7
+  },
+  {
+   "q": "Consider the following method.",
+   "lang": "java",
+   "code": "public int sumTo(int n)\n{\n    int total = 0;\n    for (int i = 1; i <= n; i++)\n    {\n        int square = i * i;\n        total += square;\n    }\n    return total + i;   // Line 9\n}",
+   "ask": "Which of the following best explains why the method does not compile?",
+   "choices": [
+    "`total` is out of scope on Line 9",
+    "`i` is out of scope on Line 9 because it was declared in the for loop",
+    "`square` must be declared before the loop",
+    "A method can't declare two local variables"
+   ],
+   "a": 1,
+   "why": "A variable declared in a for loop header only exists inside the loop. `total` was declared before the loop, so it is still in scope.",
+   "id": "cn-csa3-2026-11-24-q10",
+   "kind": "mcq",
+   "type": "quiz",
+   "sec": 8
+  },
+  {
+   "q": "In the `Box` class below, the `setSize` method is intended to change the value of the instance variable `size` to the value of the parameter. The method does not work as intended.",
+   "lang": "java",
+   "code": "public class Box\n{\n    private int size;\n\n    public Box(int s)\n    {\n        size = s;\n    }\n\n    public void setSize(int size)   // Line 10\n    {\n        size = size;                // Line 12\n    }\n}",
+   "ask": "Which of the following changes should be made so that the method `setSize` works as intended?",
+   "choices": [
+    "Change Line 10 to `public int setSize(int size)`",
+    "Change Line 12 to `this.size = size;`",
+    "Change Line 12 to `size = this.size;`",
+    "Change Line 10 to `public static void setSize(int size)`"
+   ],
+   "a": 1,
+   "why": "The parameter `size` has the more specific scope, so `size = size` assigns the parameter to itself. `this.size` refers to the instance variable. Choice C copies the wrong way, and a static method can't use `this` or instance variables.",
+   "id": "cn-csa3-2026-11-24-q11",
+   "kind": "mcq",
+   "type": "quiz",
+   "sec": 9
+  },
+  {
+   "q": "Which of the following variables can be declared with the access modifier `public` or `private`?",
+   "opts": [
+    {
+     "n": "I",
+     "text": "An instance variable"
+    },
+    {
+     "n": "II",
+     "text": "A class (static) variable"
+    },
+    {
+     "n": "III",
+     "text": "A local variable declared inside a method"
+    }
+   ],
+   "choices": [
+    "I only",
+    "II only",
+    "I and II only",
+    "I, II and III"
+   ],
+   "a": 2,
+   "why": "Only instance and class variables get access modifiers. Local variables are controlled by their scope, and a static variable can't be declared inside a method.",
+   "id": "cn-csa3-2026-11-24-q12",
+   "kind": "mcq",
+   "type": "quiz",
+   "sec": 8
+  },
+  {
+   "q": "Assume `p1` is a `Person` object whose `getAddress` method returns an `Address`, and `Address` has a `getCity` method. Which of the following statements, when appearing in a method in a class other than `Person`, will correctly print the city of `p1`'s address?",
+   "choices": [
+    "`System.out.println(p1().getAddress().getCity());`",
+    "`System.out.println(p1.getAddress().getCity());`",
+    "`System.out.println(p1.addr.city);`",
+    "`System.out.println(Person.getAddress().getCity());`"
+   ],
+   "a": 1,
+   "why": "Method chaining: `p1.getAddress()` returns an Address, then `.getCity()` is called on it. `p1` isn't a method, `addr` and `city` are private, and `getAddress` is an instance method, so it can't be called with the class name.",
+   "id": "cn-csa3-2026-11-24-q13",
+   "kind": "mcq",
+   "type": "quiz",
+   "sec": 5
+  },
+  {
+   "q": "What best describes the purpose of the keyword `this` in an instance method or constructor?",
+   "choices": [
+    "It refers to the class the code is written in",
+    "It refers to the current object, the one the method or constructor is acting on",
+    "It creates a new copy of the current object",
+    "It makes a variable usable in static methods"
+   ],
+   "a": 1,
+   "why": "`this` is the current object. It is used to reach instance variables, especially when a parameter has the same name, and it can be passed as an argument to another method.",
+   "id": "cn-csa3-2026-11-24-q14",
+   "kind": "mcq",
+   "type": "quiz",
+   "sec": 9
+  }
+ ]
+}
